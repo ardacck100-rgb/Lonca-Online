@@ -1,0 +1,79 @@
+# 🛡️ Lonca Online
+
+MMORPG klanları ve arkadaş grupları için **oyundan bağımsız** lonca yönetim paneli.
+Knight Online, Rise Online, Metin2 veya listede olmayan herhangi bir oyun: hepsi bir **oyun şablonuyla** çalışır.
+Arayüz Türkçe ve mobil öncelikli.
+
+| Katman | Teknoloji |
+|---|---|
+| Uygulama | Next.js 16 (App Router, Cache Components, Server Actions) · React 19 · TypeScript |
+| Arayüz | Tailwind CSS 4 |
+| Veritabanı | PostgreSQL 16 (Supabase uyumlu) · Drizzle ORM |
+| Kimlik | Better Auth — e-posta/şifre + Discord OAuth |
+| Test | Vitest (birim + DB entegrasyon) · Playwright (mobil uçtan uca) |
+
+## Özellikler (MVP)
+
+- **Giriş:** e-posta/şifre veya Discord. Aynı e-postayla gelen hesaplar birleşir.
+- **Lonca:** oyun şablonu seçerek kurulur; sınıflar, level aralığı, party boyutu şablondan gelir.
+- **Davet linki:** rol, kullanım sınırı ve süre seçilir; link Discord'a yapıştırılır, tıklayan kayıt olup katılır.
+- **Üye listesi:** oyun içi isim, sınıf, level, rol (Lider / Yardımcı / Üye), arama ve sınıf filtresi,
+  oyuna özel ek alanlar (KO: Irk, Metin2: Krallık), arketip dağılımı (tank / şifacı / hasar / destek).
+- **Takvim:** etkinlik oluştur (tür, süre, yer, min. level, kontenjan); **Katılıyorum / Belki / Yokum**;
+  kontenjan ve level kuralları sunucuda, satır kilidiyle uygulanır.
+- **Yetkiler:** lider her şeyi, yardımcı etkinlik ve davetleri yönetir; liderlik devri, üye çıkarma, ayrılma.
+
+Mimari, veri modeli ve kararlar: **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**
+
+## Hızlı başlangıç
+
+Gerekenler: Node 22+, PostgreSQL 16 (Docker ile en kolayı).
+
+```bash
+docker compose up -d                 # yerel PostgreSQL
+cp .env.example .env                 # BETTER_AUTH_SECRET'ı doldurun: openssl rand -base64 32
+npm install
+npm run db:migrate                   # tabloları oluşturur
+npm run db:seed                      # oyun şablonlarını yükler (tekrar çalıştırmak güvenli)
+npm run dev                          # http://localhost:3000
+```
+
+### Supabase ile
+
+Supabase'i sadece PostgreSQL olarak kullanır. Project Settings → Database'den **Session pooler** (5432)
+bağlantı adresini `DATABASE_URL`'e yazın. Transaction pooler (6543) kullanırsanız `DATABASE_PREPARE=false`.
+
+### Discord ile giriş
+
+[Discord Developer Portal](https://discord.com/developers/applications)'da uygulama oluşturun,
+OAuth2 redirect adresi olarak `{BETTER_AUTH_URL}/api/auth/callback/discord` ekleyin ve
+`DISCORD_CLIENT_ID` / `DISCORD_CLIENT_SECRET` değerlerini `.env`'e yazın. Anahtarlar yoksa buton gizlenir.
+
+## Yeni oyun eklemek
+
+1. `src/features/games/templates/` altına bir dosya ekleyin (sınıflar + her sınıfın **arketipi**, level aralığı,
+   party boyutu, para birimi, isteğe bağlı ek alanlar).
+2. `templates/index.ts` içinde kaydedin.
+3. `npm run db:seed`.
+
+Kodda başka değişiklik gerekmez; şablon hatalıysa (çift sınıf anahtarı, ters level aralığı…) yükleme anında hata verir.
+
+## Komutlar
+
+| Komut | Açıklama |
+|---|---|
+| `npm run dev` / `build` / `start` | Geliştirme / üretim derlemesi / üretim sunucusu |
+| `npm run typecheck` · `npm run lint` | Tip ve lint kontrolü |
+| `npm test` | Birim testleri; `TEST_DATABASE_URL` tanımlıysa DB kısıt testleri de çalışır |
+| `npm run test:e2e` | Playwright mobil akış testi (`E2E_DATABASE_URL`, ayrı bir veritabanı sıfırlanır) |
+| `npm run db:generate` | Şema değişikliğinden yeni migration üretir |
+| `npm run db:migrate` · `db:seed` · `db:studio` | Migration uygula · şablonları yükle · Drizzle Studio |
+
+## Yol haritası
+
+Veri modeli bunlar için hazır (bkz. mimari dokümanı):
+
+- [ ] Sınıf dengesine göre otomatik party önerisi
+- [ ] Lonca kasası ve loot dağıtım kaydı
+- [ ] Discord botu ve etkinlik hatırlatmaları
+- [ ] Herkese açık lonca sayfaları ve katılım istekleri
