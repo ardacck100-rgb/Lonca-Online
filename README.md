@@ -63,6 +63,32 @@ npm run dev                          # http://localhost:3000
 OAuth2 redirect adresi olarak `{BETTER_AUTH_URL}/api/auth/callback/discord` ekleyin ve
 `DISCORD_CLIENT_ID` / `DISCORD_CLIENT_SECRET` değerlerini `.env`'e yazın. Anahtarlar yoksa buton gizlenir.
 
+### Android uygulaması (APK)
+
+`android/` klasörü siteyi tam ekran açan küçük bir Android kabuğudur
+([Trusted Web Activity](https://developer.chrome.com/docs/android/trusted-web-activity)). Ekranlar siteden
+gelir; site güncellenince uygulamayı yeniden kurmak gerekmez. Kullanıcılar APK'yı sitenin `/indir`
+sayfasından indirir.
+
+Bir kerelik kurulum:
+
+1. **İmza anahtarı.** `keytool -genkeypair -keystore release.jks -storetype PKCS12 -alias lonca -keyalg RSA -keysize 4096 -validity 10000`
+   ile oluşturun ve yedekleyin (kaybolursa güncellemeler eski kurulumun üstüne yüklenemez).
+2. **GitHub sırları** (Settings → Secrets and variables → Actions):
+   `ANDROID_KEYSTORE_BASE64` (`base64 -w0 release.jks` çıktısı), `ANDROID_KEYSTORE_PASSWORD`,
+   `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. Aynı sayfadaki **Variables** sekmesine `SITE_URL`
+   (ör. `https://lonca-online.vercel.app`) ekleyin.
+3. **Vercel:** `ANDROID_CERT_SHA256` = anahtarın SHA-256 parmak izi
+   (`keytool -list -v -keystore release.jks` → `SHA256:` satırı). Site bunu
+   `/.well-known/assetlinks.json` üzerinden yayınlar; Android uygulamanın siteye ait olduğunu böyle
+   doğrular ve adres çubuğunu gizler.
+
+Yeni sürüm: GitHub → **Actions → Android APK → Run workflow**. İş akışı imzalı APK'yı üretir,
+`public/indir/` altına commit eder; Vercel'in yeni yayınıyla `/indir` sayfasındaki buton güncellenir.
+
+Yerelde derlemek için JDK 21 ve Android SDK (platform 36) gerekir:
+`cd android && ./gradlew assembleRelease -PsiteUrl=https://...` (imza değişkenleri yoksa debug anahtarıyla imzalanır).
+
 ## Yeni oyun eklemek
 
 1. `src/features/games/templates/` altına bir dosya ekleyin (sınıflar + her sınıfın **arketipi**, level aralığı,

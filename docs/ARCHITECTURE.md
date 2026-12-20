@@ -102,6 +102,7 @@ değişiklik gerektirmeden kabul eder:
 
 ```
 lonca/
+├─ android/                      ← siteyi saran Android kabuğu (TWA); kendi ekranı yok
 ├─ docs/ARCHITECTURE.md          ← bu dosya
 ├─ drizzle/                      ← üretilen SQL migration'ları (drizzle-kit)
 ├─ scripts/
@@ -118,6 +119,8 @@ lonca/
    │  ├─ (panel)/lonca/[slug]/   ← özet, uyeler(/[memberId], /davet),
    │  │                             etkinlikler(/yeni, /[eventId], /duzenle), ayarlar
    │  ├─ davet/[code]/
+   │  ├─ indir/                  ← APK indirme sayfası
+   │  ├─ manifest.ts, .well-known/assetlinks.json  ← PWA + Android doğrulaması
    │  └─ api/auth/[...all]/      ← Better Auth handler
    ├─ db/
    │  ├─ index.ts                ← bağlantı (postgres.js + drizzle)
@@ -158,3 +161,6 @@ lonca/
    durumunda gönderilen değerleri geri döndürür ve form bu değerlerle yeniden kurulur.
 8. **Next.js 16 Cache Components** — oturum okuyan her içerik `<Suspense>` içinde akar; sayfa kabuğu
    anında gelir. Mobilde hissedilir hız farkı yaratır.
+9. **Android = siteyi saran TWA, ayrı uygulama değil** — ekranlar ve iş kuralları tek yerde (Next.js)
+   kalır; ayrı bir mobil istemci için API ve ikinci bir arayüz yazmak gerekmez. APK yalnızca adres,
+   ikon ve imza taşır; sitenin `assetlinks.json`'u imzayı doğrulayınca tam ekran açılır.

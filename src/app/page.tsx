@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -32,6 +33,9 @@ export default function Home() {
             Hesabım var
           </ButtonLink>
         </div>
+        <Link href="/indir" className="text-sm text-muted underline-offset-4 hover:text-fg hover:underline">
+          📱 Android uygulamasını indir
+        </Link>
       </section>
 
       <section className="grid gap-3 sm:grid-cols-2">
