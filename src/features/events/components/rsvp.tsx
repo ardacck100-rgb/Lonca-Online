@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { FormMessage } from "@/components/ui/form";
+import { FormMessage, Select } from "@/components/ui/form";
 import { initialActionState, type ActionState } from "@/lib/action";
 import { cn } from "@/lib/cn";
 import { ATTENDANCE, ATTENDANCE_LABELS, type AttendanceStatus } from "../labels";
@@ -16,14 +16,30 @@ export function Rsvp({
   action,
   current,
   disabled,
+  characters = [],
+  selectedCharacterId,
 }: {
   action: (prev: ActionState, formData: FormData) => Promise<ActionState>;
   current: AttendanceStatus | null;
   disabled?: boolean;
+  characters?: { id: string; label: string }[];
+  selectedCharacterId?: string | null;
 }) {
   const [state, formAction, pending] = useActionState(action, initialActionState);
   return (
     <form action={formAction} className="flex flex-col gap-2">
+      {characters.length > 1 ? (
+        <label className="flex flex-col gap-1.5 text-sm">
+          Hangi karakterle?
+          <Select name="characterId" defaultValue={selectedCharacterId ?? characters[0]!.id} key={selectedCharacterId ?? "main"}>
+            {characters.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.label}
+              </option>
+            ))}
+          </Select>
+        </label>
+      ) : null}
       <div role="group" aria-label="Katılım durumu" className="grid grid-cols-3 gap-2">
         {ATTENDANCE.map((s) => (
           <button

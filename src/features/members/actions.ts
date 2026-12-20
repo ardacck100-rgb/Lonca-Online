@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq } from "drizzle-orm";
+import { and, asc, count, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
@@ -16,7 +16,7 @@ import {
 } from "@/features/guilds/permissions";
 import { fieldErrorsFrom, isUniqueViolation, submittedValues, type ActionState } from "@/lib/action";
 import { isUuid } from "@/lib/ids";
-import { characterSchema, readCharacterForm } from "./schemas";
+import { characterSchema, MAX_CHARACTERS_PER_MEMBER, readCharacterForm } from "./schemas";
 
 async function loadTarget(guildId: string, memberId: string) {
   if (!isUuid(memberId)) return null;
@@ -32,18 +32,30 @@ function revalidateGuild(slug: string) {
   revalidatePath(`/lonca/${slug}`, "layout");
 }
 
+/** Karakter düzenleme yetkisi olan bir hedef üyeyi yükler. */
+async function loadEditableTarget(slug: string, memberId: string) {
+  const ctx = await requireGuildPermission(slug);
+  const target = await loadTarget(ctx.guild.id, memberId);
+  if (!target) return { ctx, target: null, error: "Üye bulunamadı." } as const;
+  if (!canEditCharacter(ctx.membership.role, target.role, target.id === ctx.membership.id)) {
+    return { ctx, target: null, error: "Bu üyenin karakterlerini düzenleme yetkin yok." } as const;
+  }
+  return { ctx, target, error: null } as const;
+}
+
+/**
+ * Karakter ekler (`characterId` null) ya da günceller. Üyenin ilk karakteri otomatik ana karakter olur.
+ */
 export async function saveCharacterAction(
   slug: string,
   memberId: string,
+  characterId: string | null,
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const ctx = await requireGuildPermission(slug);
-  const target = await loadTarget(ctx.guild.id, memberId);
-  if (!target) return { error: "Üye bulunamadı." };
-  if (!canEditCharacter(ctx.membership.role, target.role, target.id === ctx.membership.id)) {
-    return { error: "Bu üyenin karakterini düzenleme yetkin yok." };
-  }
+  const { ctx, target, error } = await loadEditableTarget(slug, memberId);
+  if (!target) return { error };
+  if (characterId !== null && !isUuid(characterId)) return { error: "Karakter bulunamadı." };
 
   const schema = characterSchema({
     minLevel: ctx.template.minLevel,
@@ -61,16 +73,24 @@ export async function saveCharacterAction(
     return state;
   }
 
-  const values = { ...parsed.data, guildId: ctx.guild.id, memberId: target.id, isMain: true };
   try {
-    await db
-      .insert(characters)
-      .values(values)
-      .onConflictDoUpdate({
-        target: characters.memberId,
-        targetWhere: eq(characters.isMain, true),
-        set: { name: values.name, classId: values.classId, level: values.level, attributes: values.attributes },
-      });
+    if (characterId) {
+      const updated = await db
+        .update(characters)
+        .set(parsed.data)
+        .where(and(eq(characters.id, characterId), eq(characters.memberId, target.id), eq(characters.guildId, ctx.guild.id)))
+        .returning({ id: characters.id });
+      if (updated.length === 0) return { error: "Karakter bulunamadı." };
+    } else {
+      const [{ total }] = (await db
+        .select({ total: count() })
+        .from(characters)
+        .where(eq(characters.memberId, target.id))) as [{ total: number }];
+      if (total >= MAX_CHARACTERS_PER_MEMBER) {
+        return { error: `Bir üyenin en fazla ${MAX_CHARACTERS_PER_MEMBER} karakteri olabilir.`, values: submittedValues(formData) };
+      }
+      await db.insert(characters).values({ ...parsed.data, guildId: ctx.guild.id, memberId: target.id, isMain: total === 0 });
+    }
   } catch (err) {
     if (isUniqueViolation(err, "characters_guild_name_uq")) {
       return {
@@ -83,7 +103,44 @@ export async function saveCharacterAction(
   }
 
   revalidateGuild(slug);
-  return { ok: true, message: "Karakter kaydedildi." };
+  return { ok: true, message: characterId ? "Karakter kaydedildi." : "Karakter eklendi." };
+}
+
+/** Ana karakteri değiştirir. "Tek ana karakter" indeksi nedeniyle önce eskisi düşürülür. */
+export async function setMainCharacterAction(slug: string, memberId: string, characterId: string): Promise<void> {
+  const { ctx, target } = await loadEditableTarget(slug, memberId);
+  if (!target || !isUuid(characterId)) return;
+  await db.transaction(async (tx) => {
+    const [owned] = await tx
+      .select({ id: characters.id })
+      .from(characters)
+      .where(and(eq(characters.id, characterId), eq(characters.memberId, target.id), eq(characters.guildId, ctx.guild.id)));
+    if (!owned) return;
+    await tx.update(characters).set({ isMain: false }).where(and(eq(characters.memberId, target.id), eq(characters.isMain, true)));
+    await tx.update(characters).set({ isMain: true }).where(eq(characters.id, characterId));
+  });
+  revalidateGuild(slug);
+}
+
+/** Karakteri siler; ana karakter silinirse en eski kalan karakter ana olur. */
+export async function deleteCharacterAction(slug: string, memberId: string, characterId: string): Promise<void> {
+  const { ctx, target } = await loadEditableTarget(slug, memberId);
+  if (!target || !isUuid(characterId)) return;
+  await db.transaction(async (tx) => {
+    const [deleted] = await tx
+      .delete(characters)
+      .where(and(eq(characters.id, characterId), eq(characters.memberId, target.id), eq(characters.guildId, ctx.guild.id)))
+      .returning({ isMain: characters.isMain });
+    if (!deleted?.isMain) return;
+    const [next] = await tx
+      .select({ id: characters.id })
+      .from(characters)
+      .where(eq(characters.memberId, target.id))
+      .orderBy(asc(characters.createdAt))
+      .limit(1);
+    if (next) await tx.update(characters).set({ isMain: true }).where(eq(characters.id, next.id));
+  });
+  revalidateGuild(slug);
 }
 
 export async function changeRoleAction(slug: string, memberId: string, formData: FormData): Promise<void> {

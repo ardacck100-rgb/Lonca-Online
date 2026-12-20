@@ -18,12 +18,16 @@ import {
 } from "@/features/guilds/permissions";
 import {
   changeRoleAction,
+  deleteCharacterAction,
   removeMemberAction,
   saveCharacterAction,
+  setMainCharacterAction,
   transferLeadershipAction,
 } from "@/features/members/actions";
 import { CharacterForm } from "@/features/members/components/character-form";
-import { getMember } from "@/features/members/queries";
+import { MAX_CHARACTERS_PER_MEMBER } from "@/features/members/schemas";
+import { getMember, listCharacters, type CharacterRow } from "@/features/members/queries";
+import type { GuildContext } from "@/features/guilds/access";
 import { isUuid } from "@/lib/ids";
 
 export const metadata: Metadata = { title: "Üye" };
@@ -44,6 +48,7 @@ async function MemberDetail({ params }: { params: Promise<{ slug: string; member
   const ctx = await getGuildContext(slug);
   const member = await getMember(ctx.guild.id, memberId);
   if (!member) notFound();
+  const characters = await listCharacters(ctx.guild.id, member.memberId);
 
   const actor = ctx.membership.role;
   const isSelf = member.memberId === ctx.membership.id;
@@ -68,37 +73,13 @@ async function MemberDetail({ params }: { params: Promise<{ slug: string; member
           <Badge tone={member.role === "leader" ? "accent" : "slate"}>{ROLE_LABELS[member.role]}</Badge>
         </div>
 
-        {editable ? (
-          <CharacterForm
-            action={saveCharacterAction.bind(null, slug, member.memberId)}
-            classes={ctx.classes.map((c) => ({ id: c.id, name: c.name }))}
-            minLevel={ctx.template.minLevel}
-            maxLevel={ctx.template.maxLevel}
-            memberFields={ctx.template.memberFields}
-            defaults={{ name: member.characterName, classId: member.classId, level: member.level, attributes: member.attributes }}
-          />
-        ) : member.characterId ? (
-          <dl className="grid grid-cols-2 gap-3 text-sm">
-            <div>
-              <dt className="text-muted">Sınıf</dt>
-              <dd>
-                <Badge tone={member.classColor ?? undefined}>{member.className}</Badge>
-              </dd>
-            </div>
-            <div>
-              <dt className="text-muted">Level</dt>
-              <dd className="font-semibold">{member.level}</dd>
-            </div>
-            {ctx.template.memberFields.map((f) => (
-              <div key={f.key}>
-                <dt className="text-muted">{f.label}</dt>
-                <dd>{formatAttribute(f, member.attributes?.[f.key]) ?? "—"}</dd>
-              </div>
-            ))}
-          </dl>
-        ) : (
-          <p className="text-sm text-muted">Bu üye henüz karakterini girmedi.</p>
-        )}
+        <CharacterSection
+          slug={slug}
+          memberId={member.memberId}
+          editable={editable}
+          characters={characters}
+          ctx={ctx}
+        />
       </Card>
 
       {roleOptions.length > 0 || canTransferLeadership(actor, isSelf) || canRemoveMember(actor, member.role, isSelf) ? (
@@ -141,6 +122,104 @@ async function MemberDetail({ params }: { params: Promise<{ slug: string; member
             </form>
           ) : null}
         </Card>
+      ) : null}
+    </div>
+  );
+}
+
+function CharacterSection({
+  slug,
+  memberId,
+  editable,
+  characters,
+  ctx,
+}: {
+  slug: string;
+  memberId: string;
+  editable: boolean;
+  characters: CharacterRow[];
+  ctx: GuildContext;
+}) {
+  const formProps = {
+    classes: ctx.classes.map((c) => ({ id: c.id, name: c.name })),
+    minLevel: ctx.template.minLevel,
+    maxLevel: ctx.template.maxLevel,
+    memberFields: ctx.template.memberFields,
+  };
+
+  if (characters.length === 0) {
+    return editable ? (
+      <div className="flex flex-col gap-3">
+        <h3 className="font-semibold">Karakter ekle</h3>
+        <CharacterForm action={saveCharacterAction.bind(null, slug, memberId, null)} submitLabel="Karakteri ekle" {...formProps} />
+      </div>
+    ) : (
+      <p className="text-sm text-muted">Bu üye henüz karakter girmedi.</p>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      <h3 className="font-semibold">
+        Karakterler <span className="text-muted">({characters.length})</span>
+      </h3>
+      <ul className="flex flex-col gap-2">
+        {characters.map((c) => (
+          <li key={c.id} className="rounded-lg border border-border bg-bg">
+            <details className="group">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-3 [&::-webkit-details-marker]:hidden">
+                <span className="min-w-0">
+                  <span className="flex items-center gap-2 font-medium">
+                    <span className="truncate">{c.name}</span>
+                    {c.isMain ? <Badge tone="accent">Ana</Badge> : <Badge>Alt</Badge>}
+                  </span>
+                  <span className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted">
+                    <Badge tone={c.classColor}>{c.className}</Badge>
+                    Lv {c.level}
+                    {ctx.template.memberFields.map((f) => {
+                      const v = formatAttribute(f, c.attributes?.[f.key]);
+                      return v ? <span key={f.key}>· {f.label}: {v}</span> : null;
+                    })}
+                  </span>
+                </span>
+                {editable ? <span className="text-xs text-accent group-open:hidden">Düzenle</span> : null}
+              </summary>
+              {editable ? (
+                <div className="flex flex-col gap-3 border-t border-border p-3">
+                  <CharacterForm
+                    action={saveCharacterAction.bind(null, slug, memberId, c.id)}
+                    defaults={{ name: c.name, classId: c.classId, level: c.level, attributes: c.attributes }}
+                    {...formProps}
+                  />
+                  <div className="flex gap-2">
+                    {!c.isMain ? (
+                      <form action={setMainCharacterAction.bind(null, slug, memberId, c.id)} className="flex-1">
+                        <Button type="submit" variant="secondary" size="sm" className="w-full">
+                          Ana karakter yap
+                        </Button>
+                      </form>
+                    ) : null}
+                    <form action={deleteCharacterAction.bind(null, slug, memberId, c.id)} className="flex-1">
+                      <ConfirmButton variant="danger" size="sm" className="w-full" confirm={`${c.name} silinsin mi?`}>
+                        Karakteri sil
+                      </ConfirmButton>
+                    </form>
+                  </div>
+                </div>
+              ) : null}
+            </details>
+          </li>
+        ))}
+      </ul>
+      {editable && characters.length < MAX_CHARACTERS_PER_MEMBER ? (
+        <details className="rounded-lg border border-dashed border-border">
+          <summary className="cursor-pointer list-none p-3 text-sm font-medium text-accent [&::-webkit-details-marker]:hidden">
+            + Alt karakter ekle
+          </summary>
+          <div className="border-t border-border p-3">
+            <CharacterForm action={saveCharacterAction.bind(null, slug, memberId, null)} submitLabel="Karakteri ekle" {...formProps} />
+          </div>
+        </details>
       ) : null}
     </div>
   );

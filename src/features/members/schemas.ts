@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { buildAttributesSchema, type MemberFieldDefinition } from "@/features/games/member-fields";
 
+export const MAX_CHARACTERS_PER_MEMBER = 10;
+
 type TemplateRules = {
   minLevel: number;
   maxLevel: number;

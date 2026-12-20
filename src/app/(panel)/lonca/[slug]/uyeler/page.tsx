@@ -73,6 +73,7 @@ async function Members({
           classId: m.classId,
           className: m.className,
           classColor: m.classColor,
+          characterCount: m.characterCount,
           isMe: m.memberId === ctx.membership.id,
         }))}
       />

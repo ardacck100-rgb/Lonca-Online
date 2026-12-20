@@ -13,10 +13,11 @@ type Props = {
   minLevel: number;
   maxLevel: number;
   memberFields: MemberFieldDefinition[];
+  submitLabel?: string;
   defaults?: { name?: string | null; classId?: string | null; level?: number | null; attributes?: Record<string, string | number> | null };
 };
 
-export function CharacterForm({ action, classes, minLevel, maxLevel, memberFields, defaults }: Props) {
+export function CharacterForm({ action, classes, minLevel, maxLevel, memberFields, defaults, submitLabel = "Kaydet" }: Props) {
   const fid = useFieldIds();
   const [state, formAction, pending] = useActionState(action, initialActionState);
   const fe = state.fieldErrors ?? {};
@@ -89,7 +90,7 @@ export function CharacterForm({ action, classes, minLevel, maxLevel, memberField
       <FormMessage>{state.error}</FormMessage>
       <FormMessage tone="success">{state.ok ? state.message : null}</FormMessage>
       <Button type="submit" disabled={pending}>
-        {pending ? "Kaydediliyor…" : "Kaydet"}
+        {pending ? "Kaydediliyor…" : submitLabel}
       </Button>
     </form>
   );

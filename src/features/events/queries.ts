@@ -72,6 +72,7 @@ export async function listAttendees(guildId: string, eventId: string) {
     .select({
       memberId: guildMembers.id,
       status: eventAttendances.status,
+      characterId: eventAttendances.characterId,
       note: eventAttendances.note,
       respondedAt: eventAttendances.respondedAt,
       userName: users.name,

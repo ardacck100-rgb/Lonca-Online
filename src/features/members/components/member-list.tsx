@@ -17,6 +17,7 @@ export type MemberListItem = {
   classId: string | null;
   className: string | null;
   classColor: string | null;
+  characterCount: number;
   isMe: boolean;
 };
 
@@ -67,6 +68,11 @@ export function MemberList({ slug, members, classes }: { slug: string; members: 
                 <span className="min-w-0">
                   <span className="block truncate font-medium">
                     {m.characterName ?? <span className="text-muted italic">Karakter girilmedi</span>}
+                    {m.characterCount > 1 ? (
+                      <span className="ml-2 text-xs text-muted" title="Alt karakter sayısı">
+                        +{m.characterCount - 1} alt
+                      </span>
+                    ) : null}
                     {m.isMe ? <span className="ml-2 text-xs text-accent">(sen)</span> : null}
                   </span>
                   <span className="block truncate text-xs text-muted">{m.userName}</span>

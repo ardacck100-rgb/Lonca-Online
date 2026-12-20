@@ -13,6 +13,7 @@ import { getEvent, listAttendees } from "@/features/events/queries";
 import { getGuildContext } from "@/features/guilds/access";
 import { can } from "@/features/guilds/permissions";
 import { ArchetypeSummary } from "@/features/members/components/archetype-summary";
+import { listCharacters } from "@/features/members/queries";
 import { formatDateTime, formatRelative, formatTime } from "@/lib/datetime";
 import { isUuid } from "@/lib/ids";
 
@@ -35,7 +36,10 @@ async function EventDetail({ params }: { params: Promise<{ slug: string; eventId
   const found = await getEvent(ctx.guild.id, eventId);
   if (!found) notFound();
   const { event, createdByName } = found;
-  const attendees = await listAttendees(ctx.guild.id, eventId);
+  const [attendees, myCharacters] = await Promise.all([
+    listAttendees(ctx.guild.id, eventId),
+    listCharacters(ctx.guild.id, ctx.membership.id),
+  ]);
   const tz = ctx.guild.timezone;
   const mine = attendees.find((a) => a.memberId === ctx.membership.id);
   const going = attendees.filter((a) => a.status === "going");
@@ -80,7 +84,12 @@ async function EventDetail({ params }: { params: Promise<{ slug: string; eventId
         </dl>
         {event.description ? <p className="whitespace-pre-line text-sm text-fg/90">{event.description}</p> : null}
         {!cancelled ? (
-          <Rsvp action={setAttendanceAction.bind(null, slug, eventId)} current={mine?.status ?? null} />
+          <Rsvp
+            action={setAttendanceAction.bind(null, slug, eventId)}
+            current={mine?.status ?? null}
+            characters={myCharacters.map((c) => ({ id: c.id, label: `${c.name} · ${c.className} · Lv ${c.level}` }))}
+            selectedCharacterId={mine?.characterId}
+          />
         ) : null}
         {createdByName ? <p className="text-xs text-muted">Oluşturan: {createdByName}</p> : null}
       </Card>

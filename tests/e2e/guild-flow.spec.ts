@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 /**
  * MVP'nin ana akışı, mobil görünümde, iki ayrı kullanıcıyla:
@@ -15,10 +15,10 @@ async function register(page: Page, user: typeof leader) {
   await page.getByRole("button", { name: "Hesap oluştur" }).click();
 }
 
-async function fillCharacter(page: Page, name: string, className: string, level: string) {
-  await page.getByLabel("Oyun içi isim", { exact: true }).fill(name);
-  await page.getByLabel("Sınıf", { exact: true }).selectOption({ label: className });
-  await page.getByLabel("Level", { exact: true }).fill(level);
+async function fillCharacter(scope: Page | Locator, name: string, className: string, level: string) {
+  await scope.getByLabel("Oyun içi isim", { exact: true }).fill(name);
+  await scope.getByLabel("Sınıf", { exact: true }).selectOption({ label: className });
+  await scope.getByLabel("Level", { exact: true }).fill(level);
 }
 
 test("lonca kurma, davet, etkinlik ve katılım", async ({ browser }) => {
@@ -44,8 +44,10 @@ test("lonca kurma, davet, etkinlik ve katılım", async ({ browser }) => {
   await leaderPage.getByRole("link", { name: "Karakterimi ekle" }).click();
   await fillCharacter(leaderPage, "KaraSovalye", "Warrior", "83");
   await leaderPage.getByLabel("Irk", { exact: true }).selectOption({ label: "Karus" });
-  await leaderPage.getByRole("button", { name: "Kaydet" }).click();
-  await expect(leaderPage.getByText("Karakter kaydedildi.")).toBeVisible();
+  await leaderPage.getByRole("button", { name: "Karakteri ekle" }).click();
+  // İlk karakter otomatik ana karakter olur ve listede görünür
+  await expect(leaderPage.getByText("KaraSovalye").first()).toBeVisible();
+  await expect(leaderPage.getByText("Ana", { exact: true })).toBeVisible();
 
   // Davet linki
   await leaderPage.goto("/lonca/olumsuz-sovalyeler/uyeler/davet");
@@ -65,11 +67,12 @@ test("lonca kurma, davet, etkinlik ve katılım", async ({ browser }) => {
 
   await memberPage.getByRole("link", { name: "Karakterimi ekle" }).click();
   await fillCharacter(memberPage, "karasovalye", "Priest", "70");
-  await memberPage.getByRole("button", { name: "Kaydet" }).click();
+  await memberPage.getByRole("button", { name: "Karakteri ekle" }).click();
   await expect(memberPage.getByText("Bu isimde bir karakter loncada zaten kayıtlı.")).toBeVisible();
   await memberPage.getByLabel("Oyun içi isim", { exact: true }).fill("BeyazRahip");
-  await memberPage.getByRole("button", { name: "Kaydet" }).click();
-  await expect(memberPage.getByText("Karakter kaydedildi.")).toBeVisible();
+  await memberPage.getByRole("button", { name: "Karakteri ekle" }).click();
+  await expect(memberPage.getByText("BeyazRahip").first()).toBeVisible();
+  const memberProfileUrl = memberPage.url();
 
   // Üye etkinlik oluşturamaz
   await memberPage.goto("/lonca/olumsuz-sovalyeler/etkinlikler");
@@ -97,15 +100,31 @@ test("lonca kurma, davet, etkinlik ve katılım", async ({ browser }) => {
   await memberPage.getByRole("button", { name: "Belki" }).click();
   await expect(memberPage.getByRole("button", { name: "Belki" })).toHaveAttribute("aria-pressed", "true");
 
-  // Lider tarafında liste güncel
+  // Alt karakter: level 80 Rogue ekler ve onunla katılır
+  await memberPage.goto(memberProfileUrl);
+  const altForm = memberPage.locator("details", { hasText: "+ Alt karakter ekle" });
+  await altForm.getByText("+ Alt karakter ekle").click();
+  await fillCharacter(altForm, "GolgeOkcu", "Rogue (Okçu)", "80");
+  await altForm.getByRole("button", { name: "Karakteri ekle" }).click();
+  await expect(memberPage.getByText("GolgeOkcu").first()).toBeVisible();
+  await expect(memberPage.getByText("Alt", { exact: true })).toBeVisible();
+
+  await memberPage.goto(eventUrl);
+  await memberPage.getByLabel("Hangi karakterle?").selectOption({ label: "GolgeOkcu · Rogue (Okçu) · Lv 80" });
+  await memberPage.getByRole("button", { name: "Katılıyorum" }).click();
+  await expect(memberPage.getByRole("button", { name: "Katılıyorum" })).toHaveAttribute("aria-pressed", "true");
+
+  // Lider tarafında liste güncel: alt karakterle katıldı
   await leaderPage.reload();
-  await expect(leaderPage.getByRole("heading", { name: /^Katılıyorum/ })).toContainText("1");
-  await expect(leaderPage.getByText("BeyazRahip")).toBeVisible();
+  await expect(leaderPage.getByRole("heading", { name: /^Katılıyorum/ })).toContainText("2");
+  await expect(leaderPage.getByText("GolgeOkcu")).toBeVisible();
 
   // Takvimde görünür
   await memberPage.goto("/lonca/olumsuz-sovalyeler/etkinlikler");
   await expect(memberPage.getByText("Cuma CSW")).toBeVisible();
-  await expect(memberPage.getByText("Sen: Belki")).toBeVisible();
+  await expect(memberPage.getByText("Sen: Katılıyorum")).toBeVisible();
+  await memberPage.goto("/lonca/olumsuz-sovalyeler/uyeler");
+  await expect(memberPage.getByText("+1 alt")).toBeVisible();
 
   // Üye olmayan biri loncayı göremez
   const outsider = await (await browser.newContext()).newPage();

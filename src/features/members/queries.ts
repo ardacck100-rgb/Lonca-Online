@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { characters, gameClasses, guildMembers, users } from "@/db/schema";
 
@@ -18,6 +18,7 @@ const memberSelection = {
   className: gameClasses.name,
   classColor: gameClasses.color,
   archetype: gameClasses.archetype,
+  characterCount: sql<number>`(select count(*) from ${characters} c where c.member_id = ${guildMembers.id})`.mapWith(Number),
 };
 
 function membersQuery() {
@@ -51,3 +52,25 @@ export async function getMember(guildId: string, memberId: string) {
     .limit(1);
   return row ?? null;
 }
+
+/** Üyenin tüm karakterleri: önce ana karakter, sonra eklenme sırası. */
+export async function listCharacters(guildId: string, memberId: string) {
+  return db
+    .select({
+      id: characters.id,
+      name: characters.name,
+      level: characters.level,
+      isMain: characters.isMain,
+      attributes: characters.attributes,
+      classId: characters.classId,
+      className: gameClasses.name,
+      classColor: gameClasses.color,
+      archetype: gameClasses.archetype,
+    })
+    .from(characters)
+    .innerJoin(gameClasses, eq(gameClasses.id, characters.classId))
+    .where(and(eq(characters.guildId, guildId), eq(characters.memberId, memberId)))
+    .orderBy(desc(characters.isMain), asc(characters.createdAt));
+}
+
+export type CharacterRow = Awaited<ReturnType<typeof listCharacters>>[number];

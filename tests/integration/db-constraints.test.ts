@@ -125,4 +125,15 @@ describe.skipIf(!url)("veritabanı kısıtları", () => {
     const past = await listEvents(guild.id, leader.id, "past");
     expect(past.map((e) => e.title)).toEqual(["Geçti"]);
   });
+
+  it("üyenin birden fazla karakteri olabilir ama tek ana karakteri", async () => {
+    const a = await makeUser("u-alt-a");
+    const { guild, leader } = await makeGuild("alt-test", a);
+    await db.insert(characters).values({ guildId: guild.id, memberId: leader.id, name: "Ana1", classId, level: 80, isMain: true });
+    await db.insert(characters).values({ guildId: guild.id, memberId: leader.id, name: "Alt1", classId, level: 50, isMain: false });
+    await db.insert(characters).values({ guildId: guild.id, memberId: leader.id, name: "Alt2", classId, level: 40, isMain: false });
+    await expect(
+      db.insert(characters).values({ guildId: guild.id, memberId: leader.id, name: "Ana2", classId, level: 60, isMain: true }),
+    ).rejects.toThrow();
+  });
 });

@@ -112,10 +112,18 @@ export async function setAttendanceAction(
       .select({ going: sql<number>`count(*)`.mapWith(Number) })
       .from(eventAttendances)
       .where(and(eq(eventAttendances.eventId, eventId), eq(eventAttendances.status, "going")))) as [{ going: number }];
-    const [main] = await tx
+    // Seçilen karakter (yoksa ana karakter). Başka üyenin karakteri seçilemez.
+    const requested = formData.get("characterId");
+    const [character] = await tx
       .select({ id: characters.id, level: characters.level })
       .from(characters)
-      .where(and(eq(characters.memberId, memberId), eq(characters.isMain, true)));
+      .where(
+        and(
+          eq(characters.memberId, memberId),
+          isUuid(requested) ? eq(characters.id, requested) : eq(characters.isMain, true),
+        ),
+      );
+    if (isUuid(requested) && !character) return "Seçilen karakter bulunamadı.";
 
     const problem = attendanceProblem({
       status,
@@ -123,16 +131,16 @@ export async function setAttendanceAction(
       goingCount: going,
       capacity: event.capacity,
       minLevel: event.minLevel,
-      characterLevel: main?.level ?? null,
+      characterLevel: character?.level ?? null,
     });
     if (problem) return problem;
 
     await tx
       .insert(eventAttendances)
-      .values({ guildId: ctx.guild.id, eventId, memberId, status, note, characterId: main?.id ?? null })
+      .values({ guildId: ctx.guild.id, eventId, memberId, status, note, characterId: character?.id ?? null })
       .onConflictDoUpdate({
         target: [eventAttendances.eventId, eventAttendances.memberId],
-        set: { status, note, characterId: main?.id ?? null, respondedAt: new Date() },
+        set: { status, note, characterId: character?.id ?? null, respondedAt: new Date() },
       });
     return null;
   });
