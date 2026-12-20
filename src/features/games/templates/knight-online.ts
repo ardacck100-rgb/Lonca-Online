@@ -26,4 +26,16 @@ export default defineTemplate({
       ],
     },
   ],
+  eventPresets: [
+    { key: "csw", name: "Castle Siege War (CSW)", type: "pvp", durationMinutes: 60, note: "Haftalık kale kuşatması" },
+    { key: "bdw", name: "Border Defence War", type: "pvp", durationMinutes: 30 },
+    { key: "juraid", name: "Juraid Mountain", type: "pvp", durationMinutes: 60 },
+    { key: "chaos", name: "Chaos Dungeon", type: "pvp", durationMinutes: 20 },
+    { key: "lunar-war", name: "Lunar War", type: "pvp", durationMinutes: 60 },
+    { key: "forgotten-temple", name: "Forgotten Temple", type: "dungeon", durationMinutes: 30 },
+    { key: "under-the-castle", name: "Under the Castle", type: "dungeon", durationMinutes: 60 },
+    { key: "bifrost", name: "Bifrost", type: "boss", durationMinutes: 60 },
+    { key: "krowaz", name: "Krowaz Dominion", type: "boss", durationMinutes: 60 },
+    { key: "clan-war", name: "Klan savaşı", type: "pvp", durationMinutes: 60 },
+  ],
 });

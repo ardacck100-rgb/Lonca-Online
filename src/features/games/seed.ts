@@ -15,6 +15,7 @@ export async function seedTemplates(db: Database, templates = builtinTemplates) 
         partySize: t.partySize,
         currencyName: t.currencyName ?? null,
         memberFields: t.memberFields ?? [],
+        eventPresets: t.eventPresets ?? [],
         sortOrder: index,
       };
       const [row] = await tx

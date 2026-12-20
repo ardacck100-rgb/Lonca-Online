@@ -49,6 +49,12 @@ describe("etkinlik şeması", () => {
     expect(r.location).toBeNull();
     expect(r.minLevel).toBeNull();
   });
+  it("hazır etkinlik anahtarı şablonda olmalı", () => {
+    const withPresets = eventSchema({ timeZone: "Europe/Istanbul", maxLevel: 83, presetKeys: ["csw"] });
+    expect(withPresets.parse({ ...valid, presetKey: "csw" }).presetKey).toBe("csw");
+    expect(withPresets.parse({ ...valid, presetKey: "" }).presetKey).toBeNull();
+    expect(withPresets.safeParse({ ...valid, presetKey: "meley" }).success).toBe(false);
+  });
   it("level şablon sınırını aşamaz", () => {
     expect(schema.safeParse({ ...valid, minLevel: "90" }).success).toBe(false);
   });

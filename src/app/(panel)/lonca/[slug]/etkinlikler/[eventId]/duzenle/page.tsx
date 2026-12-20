@@ -43,6 +43,7 @@ async function EditEvent({ params }: { params: Promise<{ slug: string; eventId: 
         <EventForm
           action={updateEventAction.bind(null, slug, eventId)}
           defaults={{
+            presetKey: event.presetKey,
             title: event.title,
             type: event.type,
             startsAt: utcToZonedInput(event.startsAt, tz),
@@ -57,6 +58,7 @@ async function EditEvent({ params }: { params: Promise<{ slug: string; eventId: 
           timeZone={tz}
           maxLevel={ctx.template.maxLevel}
           submitLabel="Kaydet"
+          presets={ctx.template.eventPresets}
         />
       </Card>
     </div>

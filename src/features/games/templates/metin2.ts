@@ -30,4 +30,13 @@ export default defineTemplate({
     // 120 sonrası şampiyon (rebirth benzeri) ilerlemesi için. Sistem gelene kadar boş bırakılabilir.
     { key: "champion", label: "Şampiyon seviyesi", type: "number", min: 0, max: 999 },
   ],
+  eventPresets: [
+    { key: "guild-war", name: "Lonca Savaşı", type: "pvp", durationMinutes: 60 },
+    { key: "kingdom-war", name: "Krallık Savaşı", type: "pvp", durationMinutes: 60 },
+    { key: "meley", name: "Meley'in İni (Lonca)", type: "boss", durationMinutes: 60, note: "Sadece loncalar girebilir" },
+    { key: "dragon-room", name: "Ejderha Odası", type: "boss", durationMinutes: 30 },
+    { key: "demon-tower", name: "Şeytan Kulesi", type: "dungeon", durationMinutes: 60 },
+    { key: "nemere", name: "Nemere'nin Gözetleme Kulesi", type: "dungeon", durationMinutes: 60 },
+    { key: "ox", name: "OX Yarışması", type: "other", durationMinutes: 30 },
+  ],
 });

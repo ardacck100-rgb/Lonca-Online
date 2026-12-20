@@ -28,4 +28,14 @@ export default defineTemplate({
       ],
     },
   ],
+  eventPresets: [
+    { key: "cdw", name: "Castle Defence War", type: "pvp", durationMinutes: 70, note: "2 haftada bir Cumartesi, 10 dk hazırlık + 60 dk" },
+    { key: "titans-arena", name: "Titan's Arena", type: "pvp", durationMinutes: 60 },
+    { key: "crystal-fortress", name: "Crystal Fortress War", type: "pvp", durationMinutes: 30 },
+    { key: "blood-valley", name: "Blood Valley", type: "pvp", durationMinutes: 30 },
+    { key: "deathmatch", name: "Deathmatch", type: "pvp", durationMinutes: 30, minLevel: 70 },
+    { key: "inferno-temple", name: "Inferno Temple", type: "dungeon", durationMinutes: 30 },
+    { key: "mount-race", name: "Mount Race", type: "other", durationMinutes: 30 },
+    { key: "clan-war", name: "Klan savaşı", type: "pvp", durationMinutes: 60 },
+  ],
 });

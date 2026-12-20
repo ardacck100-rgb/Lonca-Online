@@ -27,9 +27,15 @@ const optionalText = (max: number) =>
  * Etkinlik formu. Tarih alanları lonca saat diliminde girilir ve burada UTC'ye çevrilir;
  * level alanı oyun şablonunun aralığıyla sınırlandırılır.
  */
-export function eventSchema(opts: { timeZone: string; maxLevel: number }) {
+export function eventSchema(opts: { timeZone: string; maxLevel: number; presetKeys?: string[] }) {
+  const presetKeys = opts.presetKeys ?? [];
   return z
     .object({
+      presetKey: z
+        .string()
+        .optional()
+        .transform((v) => v || null)
+        .refine((v) => v === null || presetKeys.includes(v), "Geçersiz etkinlik seçimi"),
       title: z.string().trim().min(3, "Başlık en az 3 karakter olmalı").max(80, "Başlık en fazla 80 karakter olabilir"),
       type: z.enum(EVENT_TYPES, { message: "Etkinlik türü seçin" }),
       startsAt: z.string().transform((v, ctx) => {

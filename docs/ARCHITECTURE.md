@@ -47,13 +47,13 @@ Kod tek bir oyuna bağlı değildir; oyuna özgü her şey bir **oyun şablonund
 | Tablo | Amaç | Önemli alanlar / kısıtlar |
 |---|---|---|
 | `users`, `sessions`, `accounts`, `verifications` | Kimlik (Better Auth yönetir) | `accounts.provider_id = 'discord'` + `account_id` → Discord kullanıcı kimliği (ileride bot için) |
-| `game_templates` | Oyun şablonu | `key` benzersiz, `min_level ≤ max_level`, `party_size`, `currency_name`, `member_fields jsonb` |
+| `game_templates` | Oyun şablonu | `key` benzersiz, `min_level ≤ max_level`, `party_size`, `currency_name`, `member_fields jsonb`, `event_presets jsonb` |
 | `game_classes` | Şablonun sınıfları | `(template_id, key)` benzersiz, **`archetype`**: tank / healer / melee_dps / ranged_dps / support |
 | `guilds` | Lonca (kiracı) | `slug` benzersiz, `visibility` (private/public), `timezone` |
 | `guild_members` | Kullanıcı ↔ lonca üyeliği | `(guild_id, user_id)` benzersiz, `role` (leader/officer/member), **loncada en fazla 1 lider** (kısmi benzersiz indeks) |
 | `characters` | Oyun içi karakter | `(guild_id, lower(name))` benzersiz, üye başına tek `is_main`, `attributes jsonb` (şablonun ek alanları) |
 | `guild_invites` | Davet linkleri | `code` benzersiz, `role`, `max_uses`, `use_count`, `expires_at`, `revoked_at` |
-| `events` | Takvim etkinliği | `type` (raid/pvp/boss/dungeon/meeting/other), `starts_at`/`ends_at` (UTC), `status`, `min_level`, `capacity` |
+| `events` | Takvim etkinliği | `type` (raid/pvp/boss/dungeon/meeting/other), `preset_key` (oyuna özel etkinlik), `starts_at`/`ends_at` (UTC), `status`, `min_level`, `capacity` |
 | `event_attendances` | Katılım (RSVP) | PK `(event_id, member_id)`, `status` (going/maybe/declined), opsiyonel `character_id` |
 
 ### Oyun şablonları nasıl tutuluyor?
@@ -68,6 +68,11 @@ Kod tek bir oyuna bağlı değildir; oyuna özgü her şey bir **oyun şablonund
 - **Oyuna özel ek alanlar** (`member_fields`): ör. Knight Online için *Irk (El Morad / Karus)*,
   Metin2 için *Krallık (Shinsoo / Chunjo / Jinno)*. Şablon alanı tanımlar, değer
   `characters.attributes` içinde saklanır, form otomatik çizilir ve Zod ile doğrulanır.
+
+- **Oyuna özel etkinlikler** (`event_presets`): KO için CSW, BDW, Juraid…; Rise için Castle Defence War,
+  Titan's Arena…; Metin2 için Lonca Savaşı, Meley… Etkinlik formunda seçilir, başlık/tür/süre dolar.
+  `events.type` oyundan bağımsız kategori olarak kalır (istatistik ve party mantığı buna bakar),
+  `events.preset_key` hangi oyun etkinliği olduğunu tutar.
 
 ### Kiracı izolasyonu (multi-tenant)
 

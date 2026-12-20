@@ -41,6 +41,7 @@ async function NewEvent({ params }: { params: Promise<{ slug: string }> }) {
           timeZone={ctx.guild.timezone}
           maxLevel={ctx.template.maxLevel}
           submitLabel="Etkinliği oluştur"
+          presets={ctx.template.eventPresets}
         />
       </Card>
     </div>

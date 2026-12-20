@@ -77,8 +77,11 @@ test("lonca kurma, davet, etkinlik ve katılım", async ({ browser }) => {
 
   // Lider etkinlik oluşturur (kontenjan 2, min level 75)
   await leaderPage.goto("/lonca/olumsuz-sovalyeler/etkinlikler/yeni");
+  // Oyuna özel hazır etkinlik seçilince başlık ve tür otomatik dolar
+  await leaderPage.getByLabel("Oyun etkinliği", { exact: true }).selectOption({ label: "Castle Siege War (CSW)" });
+  await expect(leaderPage.getByLabel("Başlık", { exact: true })).toHaveValue("Castle Siege War (CSW)");
+  await expect(leaderPage.getByLabel("Tür", { exact: true })).toHaveValue("pvp");
   await leaderPage.getByLabel("Başlık", { exact: true }).fill("Cuma CSW");
-  await leaderPage.getByLabel("Tür", { exact: true }).selectOption({ label: "PvP / Savaş" });
   await leaderPage.getByLabel("Min. level", { exact: true }).fill("75");
   await leaderPage.getByLabel("Kontenjan", { exact: true }).fill("2");
   await leaderPage.getByRole("button", { name: "Etkinliği oluştur" }).click();

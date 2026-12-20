@@ -15,6 +15,7 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import type { EventPresetDefinition } from "@/features/games/define";
 import type { MemberFieldDefinition } from "@/features/games/member-fields";
 
 /** Oyundan bağımsız rol. Party dengesi sınıf adına değil buna bakar. */
@@ -40,6 +41,8 @@ export const gameTemplates = pgTable(
     currencyName: text(),
     /** Şablona özel ek karakter alanları (ör. Irk, Krallık). */
     memberFields: jsonb().$type<MemberFieldDefinition[]>().notNull().default([]),
+    /** Oyuna özel hazır etkinlikler (CSW, Meley…). */
+    eventPresets: jsonb().$type<EventPresetDefinition[]>().notNull().default([]),
     sortOrder: integer().notNull().default(0),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true })

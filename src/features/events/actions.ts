@@ -17,7 +17,11 @@ function revalidateEvents(slug: string) {
 
 async function parseEvent(slug: string, formData: FormData) {
   const ctx = await requireGuildPermission(slug, "event.manage");
-  const parsed = eventSchema({ timeZone: ctx.guild.timezone, maxLevel: ctx.template.maxLevel }).safeParse(
+  const parsed = eventSchema({
+    timeZone: ctx.guild.timezone,
+    maxLevel: ctx.template.maxLevel,
+    presetKeys: ctx.template.eventPresets.map((p) => p.key),
+  }).safeParse(
     Object.fromEntries(formData),
   );
   return { ctx, parsed };

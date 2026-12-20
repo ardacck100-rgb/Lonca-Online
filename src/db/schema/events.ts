@@ -30,6 +30,8 @@ export const events = pgTable(
     title: text().notNull(),
     description: text(),
     type: eventType().notNull().default("other"),
+    /** Şablondaki hazır etkinliğin anahtarı (varsa). İstatistik ve hatırlatma şablonları için. */
+    presetKey: text(),
     status: eventStatus().notNull().default("scheduled"),
     startsAt: timestamp({ withTimezone: true }).notNull(),
     endsAt: timestamp({ withTimezone: true }),

@@ -20,6 +20,26 @@ describe("oyun şablonları", () => {
     expect(new Set(keys).size).toBe(keys.length);
   });
 
+  it("hazır etkinlikleri doğrular", () => {
+    const errors = validateTemplate({
+      ...base,
+      eventPresets: [
+        { key: "csw", name: "CSW", type: "pvp" },
+        { key: "csw", name: "Tekrar", type: "pvp" },
+        { key: "boss", name: "Boss", type: "boss", minLevel: 99 },
+      ],
+    });
+    expect(errors).toEqual(
+      expect.arrayContaining([expect.stringContaining("tekrarlanan etkinlik"), expect.stringContaining("şablon aralığı dışında")]),
+    );
+  });
+
+  it("her oyunun kendi etkinlik listesi var", () => {
+    for (const key of ["knight-online", "rise-online", "metin2"]) {
+      expect(builtinTemplates.find((t) => t.key === key)?.eventPresets?.length).toBeGreaterThan(3);
+    }
+  });
+
   it("hatalı şablonu yakalar", () => {
     const errors = validateTemplate({
       ...base,
