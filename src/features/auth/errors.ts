@@ -21,6 +21,15 @@ export function authErrorMessage(error: AuthError | Error): string {
       return "Geçerli bir e-posta adresi gir.";
     case "signup_disabled":
       return "Yeni kayıtlar şu an kapalı.";
+    case "same_password":
+      return "Yeni şifre eskisiyle aynı olamaz.";
+    case "flow_state_not_found":
+    case "flow_state_expired":
+    case "bad_code_verifier":
+    case "otp_expired":
+      return "Bağlantının süresi dolmuş ya da başka bir cihazda istenmiş. Şifre sıfırlamayı bu telefondan yeniden iste.";
+    case "email_address_not_authorized":
+      return "E-posta gönderilemedi: sunucunun e-posta ayarı eksik. Lonca liderine haber ver.";
   }
   if (/fetch|network/i.test(error.message)) return "Bağlantı kurulamadı. İnternetini kontrol et.";
   return "Giriş yapılamadı. Tekrar dene.";

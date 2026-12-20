@@ -5,7 +5,7 @@ import { Logo } from "@/components/brand/logo";
 import { Banner, Button, Card, Row, Screen, Text, TextField } from "@/components/ui";
 import { supabase } from "@/lib/supabase";
 import { space } from "@/lib/theme";
-import { isDiscordEnabled, signInWithDiscord } from "./discord";
+import { signInWithDiscord, useDiscordEnabled } from "./discord";
 import { authErrorMessage } from "./errors";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -25,6 +25,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const [formError, setFormError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const discordEnabled = useDiscordEnabled();
 
   function done() {
     if (next) router.replace(next as never);
@@ -117,7 +118,12 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
             onSubmitEditing={submit}
           />
           <Button title={mode === "login" ? "Giriş yap" : "Kayıt ol"} onPress={submit} loading={pending} />
-          {isDiscordEnabled ? <Button title="Discord ile devam et" variant="secondary" onPress={discord} /> : null}
+          {discordEnabled ? <Button title="Discord ile devam et" variant="secondary" onPress={discord} /> : null}
+          {mode === "login" ? (
+            <Link href={{ pathname: "/sifremi-unuttum", params: email.trim() ? { email: email.trim() } : {} }} style={{ alignSelf: "center", paddingVertical: 4 }}>
+              <Text variant="muted">Şifremi unuttum</Text>
+            </Link>
+          ) : null}
         </Card>
         <Row style={{ justifyContent: "center", marginTop: space.md }}>
           <Text variant="muted">{mode === "login" ? "Hesabın yok mu?" : "Zaten hesabın var mı?"}</Text>

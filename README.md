@@ -6,12 +6,14 @@ tek dosyayla eklenir.
 
 **Özellikler**
 
-- E-posta (ve isteğe bağlı Discord) ile giriş
-- Lonca kurma, davet koduyla katılma; lider / yardımcı / üye rolleri
+- E-posta ya da Discord ile giriş, e-postayla şifre sıfırlama, hesap silme
+- Lonca kurma; WhatsApp/Discord'da tıklanabilir davet bağlantısı ya da kodla katılma; lider / yardımcı / üye rolleri
 - Üye listesi: oyun içi ad, sınıf, level, alt karakterler; uygulamayı kullanmayan üyeyi elle ekleme
 - Oyuna göre sınıf listesi, level aralığı, ırk/krallık gibi ek alanlar
-- Etkinlik takvimi: oyuna özel hazır etkinlikler (CSW, Juraid, Lonca Savaşı…), Katılıyorum / Belki /
-  Yokum, kontenjan ve minimum level
+- Etkinlik takvimi: oyuna özel hazır etkinlikler (CSW, Juraid, Lonca Savaşı…), haftalık tekrar,
+  Katılıyorum / Belki / Yokum, kontenjan ve minimum level
+- Bildirimler: etkinlikten önce hatırlatma ve yeni etkinlik haberi (sunucusuz, telefonda zamanlanır)
+- Yeni sürüm çıkınca uygulama içinden haber ve tek dokunuşla indirme
 
 Teknoloji: Expo (React Native, TypeScript) · Supabase (PostgreSQL, Auth, RLS); ayrı bir arka uç kodu yok.
 Ayrıntılar: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
@@ -20,7 +22,8 @@ Ayrıntılar: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Nasıl kullanılır
 
-1. Son sürümün APK dosyasını **[Releases](../../releases/latest)** sayfasından telefona indir.
+1. Son sürümün APK dosyasını **[indirme sayfasından](https://ardacck100-rgb.github.io/Lonca-Online/)**
+   ya da **[Releases](../../releases/latest)** sayfasından telefona indir.
 2. Dosyayı aç → "bilinmeyen kaynaklardan yüklemeye izin ver" → **Yükle**.
 3. Uygulamada **Kayıt ol** → **Lonca kur** ya da lider sana kod gönderdiyse **Davet koduyla katıl**.
 
@@ -50,6 +53,9 @@ npm run web               # tarayıcıda telefon görünümü; ya da npm start +
 | `npm run db:reset` | Yerel veritabanını sıfırla |
 | `npm run db:templates` | Şablon SQL'ini ve `kurulum.sql`'i yeniden üret |
 | `npm run db:types` | `src/lib/database.types.ts`'i yeniden üret |
+
+`web/` klasörü GitHub Pages'te yayınlanan küçük sitedir: indirme sayfası, davet bağlantıları
+(`/davet/?k=KOD`) ve şifre sıfırlama yönlendirmesi (`/sifre/`).
 
 Yerel APK: `npx expo prebuild -p android` ve `cd android && ./gradlew assembleRelease`
 (JDK 17 ve Android SDK gerekir; imza için `ANDROID_KEYSTORE_*` ortam değişkenleri).

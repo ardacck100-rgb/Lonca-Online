@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="referrer" content="no-referrer" />
+<title>Şifre yenile · Lonca Online</title>
+<link rel="icon" href="../icon.png" />
+<link rel="stylesheet" href="../style.css" />
+<script src="../app.js"></script>
+</head>
+<body>
+<main>
+  <div class="brand"><img src="../icon.png" alt="" /><b>Lonca Online</b></div>
+  <div class="card" id="ok" hidden>
+    <h1>Yeni şifreni belirle</h1>
+    <p class="muted">Devam etmek için uygulamayı aç. Bu bağlantı yalnızca şifre sıfırlamayı istediğin telefonda çalışır.</p>
+    <a class="btn" id="open" href="#">Uygulamada aç</a>
+  </div>
+  <div class="card" id="bad" hidden>
+    <h1>Bağlantı geçersiz</h1>
+    <p class="error" id="reason"></p>
+    <p class="muted">Uygulamada <b>Şifremi unuttum</b>'a dokunup yeni bir bağlantı iste.</p>
+  </div>
+</main>
+<script>
+  const q = new URLSearchParams(location.search);
+  const h = new URLSearchParams(location.hash.slice(1));
+  const code = q.get("code");
+  const err = q.get("error_description") || h.get("error_description");
+  if (code && !err) {
+    document.getElementById("ok").hidden = false;
+    const path = `sifre-yenile?code=${encodeURIComponent(code)}`;
+    const open = document.getElementById("open");
+    open.href = LONCA.isAndroid ? LONCA.intent(path) : `lonca://${path}`;
+    // Kod adres çubuğunda kalmasın (ekran görüntüsü, geçmiş).
+    history.replaceState(null, "", location.pathname);
+  } else {
+    document.getElementById("bad").hidden = false;
+    document.getElementById("reason").textContent = err ? err.replace(/\+/g, " ") : "Bağlantıda kod yok.";
+  }
+</script>
+</body>
+</html>

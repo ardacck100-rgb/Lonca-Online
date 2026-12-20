@@ -101,14 +101,14 @@ isOneToOne: false
                   ]
                 },"events": {
                   Row: {
-                    "capacity": number | null,"created_at": string,"created_by": string | null,"description": string | null,"ends_at": string | null,"guild_id": string,"id": string,"location": string | null,"min_level": number | null,"preset_key": string | null,"starts_at": string,"status": Database["public"]['Enums']["event_status"],"title": string,"type": Database["public"]['Enums']["event_type"],"updated_at": string
+                    "capacity": number | null,"created_at": string,"created_by": string | null,"description": string | null,"ends_at": string | null,"guild_id": string,"id": string,"location": string | null,"min_level": number | null,"preset_key": string | null,"series_id": string | null,"starts_at": string,"status": Database["public"]['Enums']["event_status"],"title": string,"type": Database["public"]['Enums']["event_type"],"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "capacity"?: number | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"ends_at"?: string | null,"guild_id": string,"id"?: string,"location"?: string | null,"min_level"?: number | null,"preset_key"?: string | null,"starts_at": string,"status"?: Database["public"]['Enums']["event_status"],"title": string,"type"?: Database["public"]['Enums']["event_type"],"updated_at"?: string
+                    "capacity"?: number | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"ends_at"?: string | null,"guild_id": string,"id"?: string,"location"?: string | null,"min_level"?: number | null,"preset_key"?: string | null,"series_id"?: string | null,"starts_at": string,"status"?: Database["public"]['Enums']["event_status"],"title": string,"type"?: Database["public"]['Enums']["event_type"],"updated_at"?: string
                   }
                   Update: {
-                    "capacity"?: number | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"ends_at"?: string | null,"guild_id"?: string,"id"?: string,"location"?: string | null,"min_level"?: number | null,"preset_key"?: string | null,"starts_at"?: string,"status"?: Database["public"]['Enums']["event_status"],"title"?: string,"type"?: Database["public"]['Enums']["event_type"],"updated_at"?: string
+                    "capacity"?: number | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"ends_at"?: string | null,"guild_id"?: string,"id"?: string,"location"?: string | null,"min_level"?: number | null,"preset_key"?: string | null,"series_id"?: string | null,"starts_at"?: string,"status"?: Database["public"]['Enums']["event_status"],"title"?: string,"type"?: Database["public"]['Enums']["event_type"],"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -268,14 +268,14 @@ isOneToOne: false
           Views: {
             "event_overview": {
                   Row: {
-                    "capacity": number | null,"created_at": string,"created_by": string | null,"declined_count": number | null,"description": string | null,"ends_at": string | null,"going_count": number | null,"guild_id": string,"id": string,"location": string | null,"maybe_count": number | null,"min_level": number | null,"my_status": Database["public"]['Enums']["attendance_status"] | null,"preset_key": string | null,"starts_at": string,"status": Database["public"]['Enums']["event_status"],"title": string,"type": Database["public"]['Enums']["event_type"],"updated_at": string
+                    "capacity": number | null,"created_at": string,"created_by": string | null,"declined_count": number | null,"description": string | null,"ends_at": string | null,"going_count": number | null,"guild_id": string,"id": string,"location": string | null,"maybe_count": number | null,"min_level": number | null,"my_status": Database["public"]['Enums']["attendance_status"] | null,"preset_key": string | null,"series_id": string | null,"starts_at": string,"status": Database["public"]['Enums']["event_status"],"title": string,"type": Database["public"]['Enums']["event_type"],"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                           "capacity"?: number | null,"created_at"?: string | null,"created_by"?: string | null,"declined_count"?: never,"description"?: string | null,"ends_at"?: string | null,"going_count"?: never,"guild_id"?: string | null,"id"?: string | null,"location"?: string | null,"maybe_count"?: never,"min_level"?: number | null,"my_status"?: never,"preset_key"?: string | null,"starts_at"?: string | null,"status"?: Database["public"]['Enums']["event_status"] | null,"title"?: string | null,"type"?: Database["public"]['Enums']["event_type"] | null,"updated_at"?: string | null
+                           "capacity"?: number | null,"created_at"?: string | null,"created_by"?: string | null,"declined_count"?: never,"description"?: string | null,"ends_at"?: string | null,"going_count"?: never,"guild_id"?: string | null,"id"?: string | null,"location"?: string | null,"maybe_count"?: never,"min_level"?: number | null,"my_status"?: never,"preset_key"?: string | null,"series_id"?: string | null,"starts_at"?: string | null,"status"?: Database["public"]['Enums']["event_status"] | null,"title"?: string | null,"type"?: Database["public"]['Enums']["event_type"] | null,"updated_at"?: string | null
                          }
                         Update: {
-                           "capacity"?: number | null,"created_at"?: string | null,"created_by"?: string | null,"declined_count"?: never,"description"?: string | null,"ends_at"?: string | null,"going_count"?: never,"guild_id"?: string | null,"id"?: string | null,"location"?: string | null,"maybe_count"?: never,"min_level"?: number | null,"my_status"?: never,"preset_key"?: string | null,"starts_at"?: string | null,"status"?: Database["public"]['Enums']["event_status"] | null,"title"?: string | null,"type"?: Database["public"]['Enums']["event_type"] | null,"updated_at"?: string | null
+                           "capacity"?: number | null,"created_at"?: string | null,"created_by"?: string | null,"declined_count"?: never,"description"?: string | null,"ends_at"?: string | null,"going_count"?: never,"guild_id"?: string | null,"id"?: string | null,"location"?: string | null,"maybe_count"?: never,"min_level"?: number | null,"my_status"?: never,"preset_key"?: string | null,"series_id"?: string | null,"starts_at"?: string | null,"status"?: Database["public"]['Enums']["event_status"] | null,"title"?: string | null,"type"?: Database["public"]['Enums']["event_type"] | null,"updated_at"?: string | null
                          }
                         Relationships: [
                     {
@@ -354,10 +354,13 @@ isOneToOne: false
 { Args: { "p_character_id": string }; Returns: undefined
                            },
 "delete_event":
-{ Args: { "p_event_id": string }; Returns: undefined
+{ Args: { "p_event_id": string,"p_scope"?: string }; Returns: number
                            },
 "delete_guild":
 { Args: { "p_guild_id": string }; Returns: undefined
+                           },
+"delete_my_account":
+{ Args: Record<PropertyKey, never>; Returns: undefined
                            },
 "get_invite":
 { Args: { "p_code": string }; Returns: {
@@ -374,7 +377,7 @@ isOneToOne: false
 { Args: { "p_attributes"?: Json,"p_character_id": string,"p_class_id": string,"p_level": number,"p_member_id": string,"p_name": string }; Returns: string
                            },
 "save_event":
-{ Args: { "p_capacity"?: number,"p_description"?: string,"p_duration_minutes"?: number,"p_event_id": string,"p_guild_id": string,"p_location"?: string,"p_min_level"?: number,"p_preset_key"?: string,"p_starts_at": string,"p_title": string,"p_type": Database["public"]['Enums']["event_type"] }; Returns: string
+{ Args: { "p_capacity"?: number,"p_description"?: string,"p_duration_minutes"?: number,"p_event_id": string,"p_guild_id": string,"p_location"?: string,"p_min_level"?: number,"p_preset_key"?: string,"p_repeat_weeks"?: number,"p_starts_at": string,"p_title": string,"p_type": Database["public"]['Enums']["event_type"] }; Returns: string
                            },
 "set_attendance":
 { Args: { "p_character_id"?: string,"p_event_id": string,"p_member_id"?: string,"p_note"?: string,"p_status": Database["public"]['Enums']["attendance_status"] }; Returns: undefined

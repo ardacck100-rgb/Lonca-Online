@@ -3,19 +3,46 @@
 > Uygulamayı kullananların bunlardan hiçbirini yapması gerekmez. Bu adımlar uygulamanın kendi
 > sunucusunu kurmak ve APK yayınlamak içindir; bir kez yapılır.
 
+Uygulamanın web adresi ve GitHub deposu `app.json` → `expo.extra` içinde (`webUrl`, `githubRepo`).
+Depoyu çatallarsan bu iki değeri kendi adreslerinle değiştir.
+
 ## 1. Supabase projesi
 
 1. [supabase.com](https://supabase.com) → **New project**. Bölge: **Central EU (Frankfurt)**.
 2. **SQL Editor** → **New query** → [`supabase/kurulum.sql`](../supabase/kurulum.sql) dosyasının tamamını
    yapıştır → **Run**. Tablolar, güvenlik kuralları ve oyun şablonları kurulur.
 3. **Authentication → Sign In / Providers → Email**: **Confirm email** seçeneğini kapat.
-   (Açık kalırsa her kayıtta onay e-postası gider; ücretsiz katmanın saatlik e-posta sınırı çok düşük.)
-4. **Project Settings → API Keys** (veya üstteki **Connect** düğmesi): **Project URL** ve
+4. **Authentication → URL Configuration**:
+   - **Site URL**: `https://<kullanıcı>.github.io/<depo>/` (bu depo için `https://ardacck100-rgb.github.io/Lonca-Online/`)
+   - **Redirect URLs**: `https://<kullanıcı>.github.io/<depo>/**` ve `lonca://**`
+5. **Project Settings → API Keys** (veya üstteki **Connect** düğmesi): **Project URL** ve
    **Publishable key** değerlerini not et. İkisi de gizli değildir, uygulamanın içine gömülür.
+
+### E-posta gönderimi (şifre sıfırlama için gerekli)
+
+Supabase'in yerleşik e-posta servisi **yalnızca proje ekibindeki adreslere** gönderir ve saatte birkaç
+e-postayla sınırlıdır; arkadaşlarının şifre sıfırlama e-postası gitmez. Ücretsiz bir SMTP servisi bağla:
+
+- **Brevo** (günde 300 e-posta, alan adı gerekmez): brevo.com → hesap aç → gönderen adresini doğrula →
+  **SMTP & API → SMTP** sayfasındaki sunucu, port, kullanıcı ve SMTP anahtarını al.
+- **Gmail** (günde ~500): Google hesabında 2 adımlı doğrulamayı aç → **Uygulama şifreleri** → yeni şifre.
+  Sunucu `smtp.gmail.com`, port `465`, kullanıcı Gmail adresin, şifre uygulama şifresi.
+  (Gönderen olarak Gmail adresin görünür.)
+
+Supabase → **Authentication → Emails → SMTP Settings** → **Enable custom SMTP** → bilgileri gir.
+Gönderen adı olarak `Lonca Online` yazabilirsin. Kaydettikten sonra **Rate limits** sayfasında saatlik
+e-posta sınırını (ör. 30) kontrol et.
 
 ## 2. GitHub ayarları
 
-Depo → **Settings → Secrets and variables → Actions**:
+**Depo herkese açık (public) olmalı**: arkadaşların APK'yı Releases'tan girişsiz indirir, uygulama yeni
+sürümü oradan kontrol eder ve davet/şifre sayfaları ücretsiz GitHub Pages'te yayınlanır.
+**Settings → General → Danger Zone → Change visibility → Public**.
+
+**Settings → Pages → Build and deployment → Source: GitHub Actions**. Ardından Actions → **Web sayfası**
+→ **Run workflow** (sonrakiler `web/` değişince kendiliğinden yayınlanır).
+
+**Settings → Secrets and variables → Actions**:
 
 | Sekme | Ad | Değer |
 |---|---|---|
@@ -32,25 +59,31 @@ Depo → **Settings → Secrets and variables → Actions**:
 > `keytool -genkeypair -v -keystore release.jks -alias lonca -keyalg RSA -keysize 2048 -validity 10000`
 > ve `base64 -w0 release.jks`.
 
-## 3. APK üretimi
+## 3. Yeni sürüm yayınlamak
 
-- **Deneme:** Actions → **Android APK** → **Run workflow**. Bitince çalıştırma sayfasının altındaki
-  **Artifacts** bölümünden indir (zip içinde APK).
-- **Dağıtım:** **Releases → Draft a new release** → yeni etiket (ör. `v0.1.0`) → **Publish**.
-  İş akışı APK'yı o sürüme ekler; arkadaşlarına sürüm sayfasının bağlantısını gönder.
+1. `app.json` → `expo.version` değerini artır (ör. `0.2.0` → `0.3.0`) ve `main`'e gönder.
+2. Veritabanı değiştiyse önce 4. adımı yap: yeni APK yeni veritabanı fonksiyonlarını bekler.
+3. **Releases → Draft a new release** → etiket `v0.3.0` (sürümle aynı) → **Publish**.
+   **Android APK** iş akışı imzalı APK'yı derleyip o sürüme ekler (~15 dk).
+4. Uygulamayı açan herkes ana ekranda "Yeni sürüm" kartını görür; dokununca APK iner ve eskisinin
+   üstüne kurulur.
 
-Telefonda: APK'yı aç → "bilinmeyen kaynaklardan yükleme"ye izin ver → **Yükle**.
+Deneme derlemesi için: Actions → **Android APK** → **Run workflow** → çalıştırma sayfasındaki
+**Artifacts** (zip içinde APK).
 
 ## 4. Veritabanı güncellemeleri
 
 Yeni bir migration veya şablon değişikliği `main`'e gelince **Veritabanını güncelle** iş akışı
 `SUPABASE_DB_URL` secret'ı varsa kendiliğinden uygular (elle de çalıştırılabilir). Secret yoksa
-yeni migration dosyalarını SQL Editor'de sırayla çalıştır.
+`supabase/migrations/` altındaki yeni dosyaları SQL Editor'de sırayla çalıştır.
 
 ## Discord ile giriş (isteğe bağlı)
 
-1. [discord.com/developers](https://discord.com/developers/applications) → yeni uygulama → **OAuth2**:
-   Redirect olarak `https://<proje>.supabase.co/auth/v1/callback` ekle.
-2. Supabase → **Authentication → Sign In / Providers → Discord**: Client ID ve Secret'ı gir, aç.
-3. Supabase → **Authentication → URL Configuration → Redirect URLs**: `lonca://**` ekle.
-4. GitHub Variables'a `EXPO_PUBLIC_DISCORD_ENABLED` = `true` ekle ve yeni APK üret.
+1. [discord.com/developers](https://discord.com/developers/applications) → **New Application** →
+   **OAuth2** → **Redirects**: `https://<proje>.supabase.co/auth/v1/callback` ekle. Client ID ve
+   Client Secret'ı kopyala.
+2. Supabase → **Authentication → Sign In / Providers → Discord**: Client ID ve Secret'ı gir, **Enable**.
+3. Redirect URLs listesinde `lonca://**` olduğundan emin ol (1. bölüm, 4. adım).
+
+Yeni APK gerekmez: uygulama Discord'un Supabase'te açık olduğunu kendisi görür ve giriş ekranında
+**Discord ile devam et** düğmesini gösterir.

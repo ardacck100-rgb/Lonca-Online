@@ -172,4 +172,7 @@ test("lider lonca kurar, üye davetle katılır, etkinlik ve katılım çalış�
   await expect(text(outsider, "Henüz bir loncan yok")).toBeVisible();
   await outsider.goto(guildUrl);
   await expect(text(outsider, "Lonca bulunamadı")).toBeVisible();
+
+  // Sonraki testler aynı tarayıcıyı kullanır: açık kalan oturumlar onları yavaşlatmasın.
+  await Promise.all([leader, member, outsider].map((p) => p.context().close()));
 });

@@ -1,4 +1,6 @@
 import { unwrap } from "@/lib/api";
+import { WEB_URL } from "@/lib/config";
+import { inviteLink } from "./parse";
 import { supabase } from "@/lib/supabase";
 
 export async function listActiveInvites(guildId: string) {
@@ -17,6 +19,10 @@ export async function listActiveInvites(guildId: string) {
   );
 }
 
-export function inviteMessage(guildName: string, code: string) {
-  return `${guildName} loncasına katıl! Lonca Online uygulamasında "Davet koduyla katıl"a dokun ve bu kodu gir: ${code.toUpperCase()}\nlonca://davet/${code}`;
+/** Davet paylaşım metni. placeholderName verilirse kişiye ayrılmış yerden bahseder. */
+export function inviteMessage(guildName: string, code: string, placeholderName?: string) {
+  const intro = placeholderName
+    ? `${guildName} loncasında senin için yer ayırdık (${placeholderName}).`
+    : `${guildName} loncasına katıl!`;
+  return `${intro} Bağlantıya dokun: ${inviteLink(code, WEB_URL)}\nAçılmazsa Lonca Online uygulamasında "Davet koduyla katıl"a dokun ve bu kodu gir: ${code.toUpperCase()}`;
 }

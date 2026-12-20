@@ -4,6 +4,7 @@ import { Pressable, View } from "react-native";
 import { Badge, Button, Card, EmptyState, ErrorState, Loading, Row, Screen, Text } from "@/components/ui";
 import { ROLE_LABELS } from "@/features/guilds/permissions";
 import { listMyGuilds } from "@/features/guilds/queries";
+import { UpdateBanner } from "@/features/updates/update-banner";
 import { colors, space } from "@/lib/theme";
 import { useQuery } from "@/lib/use-query";
 
@@ -29,6 +30,7 @@ export default function GuildListScreen() {
         <ErrorState message={q.error} onRetry={q.reload} />
       ) : (
         <Screen refreshing={q.refreshing} onRefresh={q.refresh}>
+          <UpdateBanner />
           {q.data?.length ? (
             q.data.map((g) => (
               <Pressable

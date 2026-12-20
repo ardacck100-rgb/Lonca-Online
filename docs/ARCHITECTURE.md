@@ -23,7 +23,7 @@ Telefon (APK)  ──supabase-js──▶  Supabase
 | `guild_members` | Üyelik ve rol (lider / yardımcı / üye) | Lonca başına tek lider; `user_id` boşsa **hesapsız üye** |
 | `characters` | Karakter: ad, sınıf, level, ana karakter mi, oyuna özel alanlar | Üye başına tek ana karakter; lonca içinde ad tekil |
 | `guild_invites` | Davet kodu, rol, kullanım sınırı, süre | Belirli bir hesapsız üyeye bağlanabilir (tek kullanımlık) |
-| `events` | Etkinlik: tür, oyun etkinliği (`preset_key`), zaman (UTC), kontenjan, min. level | |
+| `events` | Etkinlik: tür, oyun etkinliği (`preset_key`), zaman (UTC), kontenjan, min. level | Haftalık tekrarlar ayrı satır, `series_id` ile bağlı |
 | `event_attendances` | Katılıyorum / Belki / Yokum + hangi karakterle | Kontenjan ve min. level kontrolü |
 
 **Kiracı izolasyonu:** lonca verisi tutan her tabloda `guild_id` var. `characters` ve
@@ -59,7 +59,53 @@ Telefon (APK)  ──supabase-js──▶  Supabase
 | Discord botu, hatırlatmalar | `guild_integrations`, `event_reminders` | Supabase Auth'taki Discord kimliği, `events.starts_at` (UTC), `guilds.timezone` |
 | Herkese açık loncalar | `guild_join_requests` | `guilds.slug`, `guilds.visibility`, her tabloda `guild_id` |
 
-## 2. Klasör yapısı
+### Tekrarlayan etkinlikler ve hesap silme
+
+- **Haftalık tekrar = ayrı satırlar.** `save_event(..., p_repeat_weeks)` en fazla 12 hafta için ayrı
+  etkinlikler üretir; her tekrarın kendi katılım listesi olur ve tek tek düzenlenebilir. Tarih,
+  loncanın saat diliminde hesaplanır: yaz saatine geçilse de "Cumartesi 21:00" hep 21:00 kalır.
+  `delete_event(id, 'following')` serinin bu ve sonraki tekrarlarını siler.
+- **Hesap silme** (`delete_my_account`): başka üyeleri olan loncanın lideri önce devretmeli. Tek başına
+  liderlik ettiği loncalar silinir; diğer loncalarda üyelik hesapsız üyeye dönüşür (karakterler ve
+  geçmiş katılımlar lonca kaydında kalır), sonra giriş hesabı silinir.
+
+## 2. Bildirim, güncelleme ve bağlantılar
+
+### Bildirimler (sunucusuz)
+
+Telefon, yaklaşan 14 günün etkinliklerini çeker ve **yerel bildirim** zamanlar (`expo-notifications`).
+Push sunucusu, Firebase ya da Supabase Edge Function yok. Liste şu anlarda tazelenir: uygulama
+açılınca, öne gelince, katılım ya da etkinlik değişince ve **arka plan görevinde**
+(`expo-background-task`, Android'de ~30 dakikada bir, pil durumuna göre sistem belirler).
+Arka plan görevi daha önce görmediği etkinlikler için "Yeni etkinlik" bildirimi de gösterir.
+Planlama saf fonksiyonlardadır (`features/notifications/plan.ts`) ve birim testlidir.
+Sınır: telefon kapalıyken ya da uzun süre uykudaysa yeni etkinlik haberi gecikir; anlık push
+gerekirse ileride bir Edge Function + FCM eklenebilir, uygulama tarafı aynı kalır.
+
+### Güncellemeler
+
+APK'lar GitHub Releases'ta yayınlanır. Uygulama açılınca GitHub'ın herkese açık API'sinden son
+sürümü okur, kendi sürümüyle karşılaştırır ve yenisi varsa ana ekranda indirme kartı gösterir.
+Kontrol başarısız olursa sessizce atlanır; uygulamayı asla engellemez.
+
+### Web sayfası (GitHub Pages, `web/`)
+
+E-posta ve sohbet uygulamaları `lonca://` bağlantılarını tıklanabilir göstermez. Bu yüzden:
+
+- **Davet:** paylaşılan bağlantı `…/davet/?k=KOD`. Sayfa Android `intent://` ile uygulamayı açar;
+  uygulama yoksa indirme sayfasına düşer. Kod sayfada da yazılıdır.
+- **Şifre sıfırlama:** Supabase e-postadaki bağlantıyı doğruladıktan sonra `…/sifre/?code=…` adresine
+  yönlendirir; sayfa kodu `lonca://sifre-yenile` ile uygulamaya taşır. PKCE akışı olduğundan kod
+  yalnızca isteğin yapıldığı telefonda oturuma çevrilebilir.
+- **Ana sayfa:** son APK'nın indirme bağlantısı ve e-posta onayı dönüşleri (Supabase Site URL).
+
+### Discord girişi
+
+Düğme, Supabase'in herkese açık `auth/v1/settings` uç noktasında Discord açık görünürse çıkar;
+Discord'u açmak için yeni APK gerekmez. Dönüş `lonca://auth-callback`; Android dönüşü bazen
+derin bağlantı olarak verdiğinden aynı kod `src/app/auth-callback.tsx` ekranında da tamamlanır.
+
+## 3. Klasör yapısı
 
 ```
 src/
@@ -69,7 +115,9 @@ src/
       lonca/[id]/(tabs)/    Özet · Üyeler · Takvim · Lonca sekmeleri
       lonca/[id]/…          üye, karakter, etkinlik, davetler, ayarlar
     davet/[code].tsx        lonca://davet/<kod> bağlantısı
-  features/<alan>/          auth, guilds, members, events, invites, games
+    sifre-yenile.tsx        şifre sıfırlama dönüşü
+    auth-callback.tsx       Discord girişi dönüşü
+  features/<alan>/          auth, guilds, members, events, invites, games, notifications, updates
     queries.ts              okuma sorguları
     components.tsx          alana özel bileşenler
   components/ui/            Düğme, alanlar, kart, rozet… (tema: src/lib/theme.ts)
@@ -77,11 +125,12 @@ src/
 supabase/
   migrations/               şema → güvenlik → API
   templates.sql, kurulum.sql  üretilir (npm run db:templates)
+web/                        GitHub Pages: indirme, davet ve şifre sayfaları
 plugins/                    Expo config plugin: APK imzası
 tests/  unit/ db/ e2e/      saf fonksiyonlar · gerçek Supabase API'si · telefon boyutunda uçtan uca
 ```
 
-## 3. Önemli kararlar
+## 4. Önemli kararlar
 
 1. **Ayrı sunucu yok, Supabase.** Ücretsiz katman yeter; yayınlanacak ya da bakımı yapılacak bir
    sunucu kalmaz. APK doğrudan Supabase'e bağlanır.

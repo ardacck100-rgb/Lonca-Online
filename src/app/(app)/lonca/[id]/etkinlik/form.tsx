@@ -5,6 +5,7 @@ import { DateTimeField } from "@/features/events/date-time-field";
 import { EVENT_TYPE_LABELS, EVENT_TYPES, type EventType } from "@/features/events/labels";
 import { getEvent, type EventOverview } from "@/features/events/queries";
 import { useGuild } from "@/features/guilds/guild-context";
+import { syncNotifications } from "@/features/notifications/sync";
 import { rpc } from "@/lib/api";
 import { addDays, dayKey, utcToZonedInput, zonedInputToUtc } from "@/lib/datetime";
 import { space } from "@/lib/theme";
@@ -12,6 +13,7 @@ import { useSubmit } from "@/lib/use-form";
 import { useQuery } from "@/lib/use-query";
 
 const DURATIONS = [20, 30, 45, 60, 70, 90, 120, 180, 240];
+const REPEATS = [2, 3, 4, 6, 8, 12];
 
 function durationLabel(min: number) {
   if (min < 60) return `${min} dakika`;
@@ -48,7 +50,8 @@ function EventForm({ event }: { event: EventOverview | null }) {
   const [minLevel, setMinLevel] = useState(event?.min_level ? String(event.min_level) : "");
   const [capacity, setCapacity] = useState(event?.capacity ? String(event.capacity) : "");
   const [description, setDescription] = useState(event?.description ?? "");
-  const form = useSubmit(["title", "type", "startsAt", "durationMinutes", "presetKey", "location", "description", "minLevel", "capacity"]);
+  const [repeat, setRepeat] = useState("1");
+  const form = useSubmit(["title", "type", "startsAt", "durationMinutes", "presetKey", "location", "description", "minLevel", "capacity", "repeatWeeks"]);
 
   const durations = [...new Set([...DURATIONS, ...(initialDuration ? [initialDuration] : [])])].sort((a, b) => a - b);
 
@@ -78,9 +81,11 @@ function EventForm({ event }: { event: EventOverview | null }) {
         p_description: description || undefined,
         p_min_level: toInt(minLevel),
         p_capacity: toInt(capacity),
+        p_repeat_weeks: event ? 0 : Number(repeat) - 1,
       }),
     );
     if (!id) return;
+    void syncNotifications();
     if (event) router.back();
     else router.replace({ pathname: "/lonca/[id]/etkinlik/[eventId]", params: { id: guild.id, eventId: id } });
   }
@@ -127,6 +132,23 @@ function EventForm({ event }: { event: EventOverview | null }) {
             onTime={setTime}
             error={form.fieldError("startsAt")}
           />
+          {event ? (
+            event.series_id ? (
+              <Text variant="small">Bu etkinlik haftalık bir serinin parçası; değişiklik yalnızca bu haftaya uygulanır.</Text>
+            ) : null
+          ) : (
+            <SelectField
+              label="Tekrar"
+              value={repeat}
+              onChange={setRepeat}
+              error={form.fieldError("repeatWeeks")}
+              hint="Her hafta aynı gün ve saatte ayrı etkinlikler oluşturulur."
+              options={[
+                { value: "1", label: "Tekrarlama" },
+                ...REPEATS.map((n) => ({ value: String(n), label: `Her hafta, ${n} hafta boyunca` })),
+              ]}
+            />
+          )}
           <SelectField
             label="Süre"
             value={duration}
@@ -162,7 +184,7 @@ function EventForm({ event }: { event: EventOverview | null }) {
             style={{ minHeight: 96, paddingTop: 12, textAlignVertical: "top" }}
             maxLength={1000}
           />
-          <Button title={event ? "Kaydet" : "Etkinliği oluştur"} onPress={submit} loading={form.pending} />
+          <Button title={event ? "Kaydet" : Number(repeat) > 1 ? `${repeat} etkinlik oluştur` : "Etkinliği oluştur"} onPress={submit} loading={form.pending} />
         </Card>
         <Text variant="small" style={{ textAlign: "center" }}>
           Saatler {tz} saat dilimine göre.

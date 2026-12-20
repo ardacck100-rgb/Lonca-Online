@@ -1,10 +1,8 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createClient } from "@supabase/supabase-js";
 import { AppState, Platform } from "react-native";
+import { SUPABASE_KEY as key, SUPABASE_URL as url } from "./config";
 import type { Database } from "./database.types";
-
-const url = process.env.EXPO_PUBLIC_SUPABASE_URL ?? "";
-const key = process.env.EXPO_PUBLIC_SUPABASE_KEY ?? "";
 
 /** Derleme sırasında Supabase adresi/anahtarı verilmediyse uygulama bir ayar ekranı gösterir. */
 export const isConfigured = Boolean(url && key);

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lonca Online</title>
+<meta name="description" content="MMORPG loncaları için Android uygulaması: üyeler, karakterler, etkinlik takvimi." />
+<link rel="icon" href="icon.png" />
+<link rel="stylesheet" href="style.css" />
+<script src="app.js"></script>
+</head>
+<body>
+<main>
+  <div class="brand"><img src="icon.png" alt="" /><b>Lonca Online</b></div>
+  <div class="card" id="notice" hidden></div>
+  <div class="card">
+    <h1>Loncanı telefondan yönet</h1>
+    <p class="muted">Üye listesi, sınıf ve level takibi, etkinlik takvimi, Katılıyorum / Belki / Yokum ve hatırlatmalar. Knight Online, Rise Online, Metin2 ve diğer oyunlar için.</p>
+    <a class="btn" id="download" href="https://github.com/ardacck100-rgb/Lonca-Online/releases/latest">Android uygulamasını indir</a>
+    <p class="small" id="version"></p>
+  </div>
+  <div class="card">
+    <h1>Kurulum</h1>
+    <ol class="muted">
+      <li>Yukarıdaki düğmeyle APK dosyasını indir.</li>
+      <li>İndirilen dosyaya dokun. "Bilinmeyen uygulamaları yükle" izni sorulursa izin ver.</li>
+      <li><b>Yükle</b>'ye dokun, uygulamayı aç ve kayıt ol.</li>
+    </ol>
+    <p class="small">Yeni sürüm çıkınca uygulama haber verir; yeni APK eskisinin üstüne kurulur, verilerin kaybolmaz.</p>
+  </div>
+</main>
+<script>
+  (async () => {
+    const { url, version } = await LONCA.latestApk();
+    document.getElementById("download").href = url;
+    if (version) document.getElementById("version").textContent = `Son sürüm: ${version}`;
+  })();
+  // Supabase e-posta bağlantıları (ör. e-posta onayı) Site URL olarak buraya döner.
+  const q = new URLSearchParams(location.search);
+  const h = new URLSearchParams(location.hash.slice(1));
+  const notice = document.getElementById("notice");
+  const err = q.get("error_description") || h.get("error_description");
+  if (err) {
+    notice.hidden = false;
+    notice.innerHTML = `<p class="error"></p><p class="small">Bağlantının süresi dolmuş olabilir. Uygulamadan yeniden iste.</p>`;
+    notice.querySelector(".error").textContent = err.replace(/\+/g, " ");
+  } else if (q.get("code") || h.get("access_token")) {
+    notice.hidden = false;
+    notice.innerHTML = `<h1>E-posta adresin onaylandı</h1><p class="muted">Uygulamaya dönüp e-posta ve şifrenle giriş yapabilirsin.</p>`;
+  }
+</script>
+</body>
+</html>

@@ -6,6 +6,7 @@ import { formatAttribute } from "@/features/games/member-fields";
 import { useGuild } from "@/features/guilds/guild-context";
 import { canChangeRole, canEditCharacter, canRemoveMember, canTransferLeadership, ROLE_LABELS, type GuildRole } from "@/features/guilds/permissions";
 import { ClassBadge, RoleBadge } from "@/features/members/components";
+import { inviteMessage } from "@/features/invites/queries";
 import { getMember, listCharacters, type Character } from "@/features/members/queries";
 import { rpc } from "@/lib/api";
 import { confirm, shareText } from "@/lib/dialogs";
@@ -64,7 +65,7 @@ export default function MemberScreen() {
     const res = await action.submit(() => rpc("create_invite", { p_guild_id: ctx.guild.id, p_member_id: member!.id! }));
     if (!res) return;
     const how = await shareText(
-      `${ctx.guild.name} loncasında senin için yer ayırdık (${member!.name}). Lonca Online uygulamasında "Davet koduyla katıl"a dokun ve bu kodu gir: ${res.toUpperCase()}\nlonca://davet/${res}`,
+      inviteMessage(ctx.guild.name, res, member!.name ?? undefined),
     );
     setNotice(how === "copied" ? `Davet metni kopyalandı. Kod: ${res.toUpperCase()}` : `Kod: ${res.toUpperCase()}`);
   }

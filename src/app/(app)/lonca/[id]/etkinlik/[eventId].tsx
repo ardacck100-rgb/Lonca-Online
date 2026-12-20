@@ -7,10 +7,11 @@ import { ATTENDANCE, ATTENDANCE_LABELS, EVENT_TYPE_LABELS, EVENT_TYPE_TONES, typ
 import { getEvent, listAttendances } from "@/features/events/queries";
 import { useGuild } from "@/features/guilds/guild-context";
 import { ClassBadge } from "@/features/members/components";
+import { syncNotifications } from "@/features/notifications/sync";
 import { listCharacters, listCharactersByIds, listMembers, type Character, type MemberOverview } from "@/features/members/queries";
 import { rpc } from "@/lib/api";
 import { formatDateTime, formatRelative, formatTime } from "@/lib/datetime";
-import { confirm } from "@/lib/dialogs";
+import { choose, confirm } from "@/lib/dialogs";
 import { colors, space, tone } from "@/lib/theme";
 import { useSubmit } from "@/lib/use-form";
 import { useQuery } from "@/lib/use-query";
@@ -58,20 +59,35 @@ export default function EventScreen() {
         ...(memberId ? { p_member_id: memberId } : { p_character_id: selectedCharacter ?? undefined }),
       }),
     );
-    if (res !== undefined) q.reload();
+    if (res === undefined) return;
+    q.reload();
+    void syncNotifications();
   }
 
   async function toggleCancel() {
     const next = cancelled ? "scheduled" : "cancelled";
     if (next === "cancelled" && !(await confirm("Etkinliği iptal et", "Üyeler etkinliği iptal edilmiş olarak görür.", "İptal et"))) return;
     const res = await manage.submit(() => rpc("set_event_status", { p_event_id: event!.id!, p_status: next }));
-    if (res !== undefined) q.reload();
+    if (res === undefined) return;
+    q.reload();
+    void syncNotifications();
   }
 
   async function remove() {
-    if (!(await confirm("Etkinliği sil", "Etkinlik ve tüm katılım yanıtları silinir.", "Sil"))) return;
-    const res = await manage.submit(() => rpc("delete_event", { p_event_id: event!.id! }));
-    if (res !== undefined) router.back();
+    let scope: "one" | "following" | null;
+    if (event!.series_id) {
+      scope = await choose("Etkinliği sil", "Bu etkinlik haftalık bir serinin parçası. Katılım yanıtları da silinir.", [
+        { value: "one", label: "Sadece bunu" },
+        { value: "following", label: "Bunu ve sonrakileri", destructive: true },
+      ]);
+    } else {
+      scope = (await confirm("Etkinliği sil", "Etkinlik ve tüm katılım yanıtları silinir.", "Sil")) ? "one" : null;
+    }
+    if (!scope) return;
+    const res = await manage.submit(() => rpc("delete_event", { p_event_id: event!.id!, p_scope: scope }));
+    if (res === undefined) return;
+    void syncNotifications();
+    router.back();
   }
 
   return (
@@ -83,6 +99,7 @@ export default function EventScreen() {
             {cancelled ? <Badge label="İptal edildi" color={colors.danger} /> : null}
             <Badge label={EVENT_TYPE_LABELS[event.type!]} color={tone(EVENT_TYPE_TONES[event.type!])} />
             {preset && preset.name !== event.title ? <Badge label={preset.name} /> : null}
+            {event.series_id ? <Badge label="Haftalık" color={colors.accent} /> : null}
           </Row>
           <Text variant="title" style={cancelled && { textDecorationLine: "line-through" }}>
             {event.title}

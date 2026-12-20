@@ -2,7 +2,7 @@
   "expo": {
     "name": "Lonca Online",
     "slug": "lonca-online",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "lonca",
@@ -33,6 +33,14 @@
           "imageWidth": 120
         }
       ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/notification-icon.png",
+          "color": "#F0B43C"
+        }
+      ],
+      "expo-background-task",
       "./plugins/with-release-signing"
     ],
     "experiments": {
@@ -43,6 +51,10 @@
     "ios": {
       "bundleIdentifier": "com.loncaonline.app",
       "supportsTablet": true
+    },
+    "extra": {
+      "githubRepo": "ardacck100-rgb/Lonca-Online",
+      "webUrl": "https://ardacck100-rgb.github.io/Lonca-Online"
     }
   }
 }

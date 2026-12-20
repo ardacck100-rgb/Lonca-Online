@@ -44,3 +44,7 @@ example
 
 # yerel ortam değişkenleri
 .env
+
+# test çıktıları
+test-results/
+playwright-report/

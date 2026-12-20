@@ -42,5 +42,7 @@ describe("davet kodu ayrıştırma", () => {
     expect(parseInviteCode("lonca://davet/k7m2pq9a")).toBe("k7m2pq9a");
     expect(parseInviteCode('X loncasına katıl! ... bu kodu gir: K7M2PQ9A\nlonca://davet/k7m2pq9a')).toBe("k7m2pq9a");
     expect(parseInviteCode("Kod: ABCDEFGH")).toBe("abcdefgh");
+    expect(parseInviteCode("https://x.github.io/Lonca-Online/davet/?k=k7m2pq9a")).toBe("k7m2pq9a");
+    expect(parseInviteCode('X loncasına katıl! Bağlantıya dokun: https://x.github.io/Lonca-Online/davet/?k=k7m2pq9a\nAçılmazsa ... bu kodu gir: K7M2PQ9A')).toBe("k7m2pq9a");
   });
 });
