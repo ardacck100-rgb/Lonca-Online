@@ -38,10 +38,24 @@ npm run db:seed                      # oyun şablonlarını yükler (tekrar çal
 npm run dev                          # http://localhost:3000
 ```
 
-### Supabase ile
+### Yayına alma: Vercel + Supabase
 
-Supabase'i sadece PostgreSQL olarak kullanır. Project Settings → Database'den **Session pooler** (5432)
-bağlantı adresini `DATABASE_URL`'e yazın. Transaction pooler (6543) kullanırsanız `DATABASE_PREPARE=false`.
+1. **Supabase:** yeni proje (bölge: Frankfurt). Project Settings → Database → Connection string.
+2. **Vercel:** "Add New Project" → bu depo. Environment Variables:
+
+   | Değişken | Değer |
+   |---|---|
+   | `DATABASE_URL` | Supabase **Transaction pooler** adresi (port 6543) |
+   | `DATABASE_PREPARE` | `false` (transaction pooler prepared statement desteklemez) |
+   | `DATABASE_MIGRATION_URL` | Supabase **Session pooler** adresi (port 5432) — migration'lar için |
+   | `BETTER_AUTH_SECRET` | `openssl rand -base64 32` çıktısı |
+   | `BETTER_AUTH_URL` | Sitenin adresi, ör. `https://lonca-online.vercel.app` |
+
+3. Deploy. `vercel-build` betiği her yayında **migration'ları uygular ve oyun şablonlarını günceller**,
+   sonra derler; elle komut çalıştırmanız gerekmez.
+
+> Not: Preview (dal) yayınları da aynı veritabanına migration uygular. Ayrı bir test veritabanı
+> isterseniz Vercel'de Preview ortamı için farklı `DATABASE_*` değerleri tanımlayın.
 
 ### Discord ile giriş
 

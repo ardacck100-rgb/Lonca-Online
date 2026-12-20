@@ -7,9 +7,9 @@ import { createDb } from "../src/db";
 import { seedTemplates } from "../src/features/games/seed";
 
 async function main() {
-  const url = process.env.DATABASE_URL;
+  const url = process.env.DATABASE_MIGRATION_URL ?? process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL tanımlı değil");
-  const { db, client } = createDb(url, { max: 1 });
+  const { db, client } = createDb(url, { max: 1, prepare: false });
   try {
     const result = await seedTemplates(db);
     for (const r of result) console.log(`✓ ${r.name}: ${r.classes} sınıf`);

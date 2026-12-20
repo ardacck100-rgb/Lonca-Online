@@ -11,6 +11,8 @@ const schema = z.object({
   DISCORD_CLIENT_ID: z.string().optional(),
   DISCORD_CLIENT_SECRET: z.string().optional(),
   /** Supabase "transaction pooler" (6543) kullanılıyorsa prepared statement kapatılmalı. */
+  /** Sunucusuz ortamda (Vercel) her örnek kendi havuzunu açar; küçük tutun. */
+  DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(50).default(5),
   DATABASE_PREPARE: z
     .enum(["true", "false"])
     .default("true")

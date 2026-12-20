@@ -15,8 +15,8 @@ const globalForDb = globalThis as unknown as { __loncaDb?: Database };
 
 export function getDb(): Database {
   if (!globalForDb.__loncaDb) {
-    const { DATABASE_URL, DATABASE_PREPARE } = env();
-    globalForDb.__loncaDb = createDb(DATABASE_URL, { prepare: DATABASE_PREPARE }).db;
+    const { DATABASE_URL, DATABASE_PREPARE, DATABASE_POOL_MAX } = env();
+    globalForDb.__loncaDb = createDb(DATABASE_URL, { prepare: DATABASE_PREPARE, max: DATABASE_POOL_MAX }).db;
   }
   return globalForDb.__loncaDb;
 }
