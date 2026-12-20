@@ -31,7 +31,7 @@ const migrations = readdirSync(migrationsDir).filter((f) => f.endsWith(".sql")).
 const setup = [
   "-- LONCA ONLINE — İLK KURULUM",
   "-- Boş bir Supabase projesinde SQL Editor'e yapıştırıp bir kez çalıştırın.",
-  "-- OTOMATİK ÜRETİLDİ: `npm run db:templates`. Sonraki güncellemeler için README'deki",
+  "-- OTOMATİK ÜRETİLDİ: `npm run db:templates`. Sonraki güncellemeler için docs/YAYINLAMA.md'deki",
   "-- \"Veritabanını güncelle\" iş akışını kullanın; bu dosyayı ikinci kez çalıştırmayın.",
   "",
   ...migrations.map((f) => `-- ===== migrations/${f} =====\n${readFileSync(path.join(migrationsDir, f), "utf8").trim()}\n`),

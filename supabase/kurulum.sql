@@ -1,6 +1,6 @@
 -- LONCA ONLINE — İLK KURULUM
 -- Boş bir Supabase projesinde SQL Editor'e yapıştırıp bir kez çalıştırın.
--- OTOMATİK ÜRETİLDİ: `npm run db:templates`. Sonraki güncellemeler için README'deki
+-- OTOMATİK ÜRETİLDİ: `npm run db:templates`. Sonraki güncellemeler için docs/YAYINLAMA.md'deki
 -- "Veritabanını güncelle" iş akışını kullanın; bu dosyayı ikinci kez çalıştırmayın.
 
 -- ===== migrations/20261220000001_schema.sql =====

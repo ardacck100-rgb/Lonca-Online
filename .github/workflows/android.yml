@@ -32,7 +32,7 @@ jobs:
           [ -n "$EXPO_PUBLIC_SUPABASE_KEY" ] || missing="$missing EXPO_PUBLIC_SUPABASE_KEY(variable)"
           [ -n "$KEYSTORE" ] || missing="$missing ANDROID_KEYSTORE_BASE64(secret)"
           if [ -n "$missing" ]; then
-            echo "::error::Eksik ayar:$missing — README'deki 'APK üretimi' bölümüne bakın."
+            echo "::error::Eksik ayar:$missing — docs/YAYINLAMA.md dosyasına bakın."
             exit 1
           fi
           if [ "$GITHUB_EVENT_NAME" = "release" ]; then v="${GITHUB_REF_NAME#v}"; else v="$(node -p "require('./app.json').expo.version")"; fi
