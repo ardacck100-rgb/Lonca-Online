@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { validateTemplate, type GameTemplateDefinition } from "@/features/games/define";
-import { buildAttributesSchema } from "@/features/games/member-fields";
+import { formatAttribute, type MemberFieldDefinition } from "@/features/games/member-fields";
 import { builtinTemplates } from "@/features/games/templates";
-import { characterSchema } from "@/features/members/schemas";
 
 const base: GameTemplateDefinition = {
   key: "test-game",
@@ -58,36 +57,15 @@ describe("oyun şablonları", () => {
 });
 
 describe("ek karakter alanları", () => {
-  const schema = buildAttributesSchema([
-    { key: "nation", label: "Irk", type: "select", required: true, options: [{ value: "karus", label: "Karus" }] },
-    { key: "note", label: "Not", type: "text", maxLength: 5 },
-    { key: "rank", label: "Rütbe", type: "number", min: 1, max: 3 },
-  ]);
-
-  it("geçerli değerleri temizleyip döndürür, tanımsız anahtarları atar", () => {
-    const r = schema.parse({ nation: "karus", note: " ab ", rank: "2", hacker: "x" });
-    expect(r).toEqual({ nation: "karus", note: "ab", rank: 2 });
-  });
-
-  it("zorunlu, seçenek dışı ve aralık dışı değerleri reddeder", () => {
-    const r = schema.safeParse({ nation: "", note: "çok uzun not", rank: "9" });
-    expect(r.success).toBe(false);
-    const paths = r.error!.issues.map((i) => i.path.join("."));
-    expect(paths).toEqual(["nation", "note", "rank"]);
-    expect(schema.safeParse({ nation: "el-morad" }).success).toBe(false);
-  });
-});
-
-describe("karakter şeması", () => {
-  const schema = characterSchema({ minLevel: 1, maxLevel: 83, classIds: ["c1"], memberFields: [] });
-
-  it("level'ı şablon aralığıyla sınırlar", () => {
-    expect(schema.safeParse({ name: "Arda", classId: "c1", level: "83", attributes: {} }).success).toBe(true);
-    expect(schema.safeParse({ name: "Arda", classId: "c1", level: "84", attributes: {} }).success).toBe(false);
-    expect(schema.safeParse({ name: "Arda", classId: "c1", level: "0", attributes: {} }).success).toBe(false);
-  });
-
-  it("başka şablonun sınıfını kabul etmez", () => {
-    expect(schema.safeParse({ name: "Arda", classId: "baska", level: "10", attributes: {} }).success).toBe(false);
+  const nation: MemberFieldDefinition = {
+    key: "nation",
+    label: "Irk",
+    type: "select",
+    options: [{ value: "karus", label: "Karus" }],
+  };
+  it("seçim değerini etikete çevirir", () => {
+    expect(formatAttribute(nation, "karus")).toBe("Karus");
+    expect(formatAttribute(nation, undefined)).toBeNull();
+    expect(formatAttribute({ key: "c", label: "Şampiyon", type: "number" }, 12)).toBe("12");
   });
 });

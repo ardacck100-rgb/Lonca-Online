@@ -1,16 +1,27 @@
-/** Better Auth hata kodlarını Türkçe mesajlara çevirir. */
-const messages: Record<string, string> = {
-  INVALID_EMAIL_OR_PASSWORD: "E-posta veya şifre hatalı.",
-  USER_ALREADY_EXISTS: "Bu e-posta ile kayıtlı bir hesap zaten var.",
-  USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: "Bu e-posta ile kayıtlı bir hesap zaten var.",
-  PASSWORD_TOO_SHORT: "Şifre en az 8 karakter olmalı.",
-  PASSWORD_TOO_LONG: "Şifre çok uzun.",
-  INVALID_EMAIL: "Geçerli bir e-posta adresi girin.",
-  TOO_MANY_REQUESTS: "Çok fazla deneme yapıldı. Biraz bekleyip tekrar deneyin.",
-};
+import type { AuthError } from "@supabase/supabase-js";
 
-export function authErrorMessage(error: { code?: string; status?: number; message?: string } | null | undefined) {
-  if (!error) return "Bir hata oluştu.";
-  if (error.status === 429) return messages.TOO_MANY_REQUESTS;
-  return (error.code && messages[error.code]) || "Bir hata oluştu. Lütfen tekrar deneyin.";
+/** Supabase Auth hata kodlarını Türkçe mesaja çevirir. */
+export function authErrorMessage(error: AuthError | Error): string {
+  const code = "code" in error ? error.code : undefined;
+  switch (code) {
+    case "invalid_credentials":
+      return "E-posta ya da şifre hatalı.";
+    case "user_already_exists":
+    case "email_exists":
+      return "Bu e-posta ile zaten bir hesap var. Giriş yapmayı dene.";
+    case "weak_password":
+      return "Şifre çok zayıf. En az 8 karakter kullan.";
+    case "email_not_confirmed":
+      return "E-posta adresini henüz onaylamadın. Gelen kutunu kontrol et.";
+    case "over_email_send_rate_limit":
+    case "over_request_rate_limit":
+      return "Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.";
+    case "validation_failed":
+    case "email_address_invalid":
+      return "Geçerli bir e-posta adresi gir.";
+    case "signup_disabled":
+      return "Yeni kayıtlar şu an kapalı.";
+  }
+  if (/fetch|network/i.test(error.message)) return "Bağlantı kurulamadı. İnternetini kontrol et.";
+  return "Giriş yapılamadı. Tekrar dene.";
 }

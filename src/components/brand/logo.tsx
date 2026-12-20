@@ -1,16 +1,19 @@
-import Link from "next/link";
+import { Image, StyleSheet, View } from "react-native";
+import { Text } from "@/components/ui";
+import { colors } from "@/lib/theme";
 
-export function Logo({ href = "/" }: { href?: string }) {
+export function Logo({ size = 40 }: { size?: number }) {
   return (
-    <Link href={href} className="inline-flex items-center gap-2 font-bold tracking-tight">
-      <span aria-hidden className="grid size-8 place-items-center rounded-lg bg-accent text-accent-fg">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-          <path d="M12 2 4 5v6c0 5 3.4 9.6 8 11 4.6-1.4 8-6 8-11V5l-8-3Zm0 4.2 4 1.5V11c0 3-1.8 5.8-4 6.9-2.2-1.1-4-3.9-4-6.9V7.7l4-1.5Z" />
-        </svg>
-      </span>
-      <span>
-        Lonca<span className="text-accent">Online</span>
-      </span>
-    </Link>
+    <View style={styles.row}>
+      <Image source={require("@/assets/images/icon.png")} style={{ width: size, height: size, borderRadius: size / 4 }} />
+      <Text style={[styles.text, { fontSize: size * 0.55 }]}>
+        Lonca<Text style={[styles.text, { color: colors.accent, fontSize: size * 0.55 }]}>Online</Text>
+      </Text>
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  row: { flexDirection: "row", alignItems: "center", gap: 10 },
+  text: { fontWeight: "800", letterSpacing: -0.5 },
+});

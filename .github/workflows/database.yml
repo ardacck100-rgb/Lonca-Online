@@ -1,0 +1,43 @@
+name: Veritabanını güncelle
+
+# Yeni migration'ları ve oyun şablonlarını Supabase projesine uygular.
+# Gerekli secret: SUPABASE_DB_URL (Supabase → Connect → Session pooler adresi, şifresiyle).
+# main'e supabase/ altında değişiklik gelince kendiliğinden çalışır; secret yoksa adımı atlar.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["supabase/migrations/**", "supabase/templates.sql"]
+
+concurrency:
+  group: database
+  cancel-in-progress: false
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+    steps:
+      - name: Secret var mı
+        id: check
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "::warning::SUPABASE_DB_URL secret'ı yok; veritabanı güncellenmedi."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.check.outputs.skip != 'true'
+      - uses: actions/setup-node@v4
+        if: steps.check.outputs.skip != 'true'
+        with:
+          node-version: 22
+          cache: npm
+      - if: steps.check.outputs.skip != 'true'
+        run: npm ci
+      - name: Migration'lar
+        if: steps.check.outputs.skip != 'true'
+        run: npx supabase db push --remote="$SUPABASE_DB_URL" --yes
+      - name: Oyun şablonları
+        if: steps.check.outputs.skip != 'true'
+        run: psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -q -f supabase/templates.sql

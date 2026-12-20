@@ -1,29 +1,22 @@
-import "server-only";
-import { count, desc, eq } from "drizzle-orm";
-import { db } from "@/db";
-import { gameTemplates, guildInvites, guildMembers, guilds } from "@/db/schema";
-import { inviteProblem } from "./rules";
+import { unwrap } from "@/lib/api";
+import { supabase } from "@/lib/supabase";
 
-export async function listInvites(guildId: string) {
-  const rows = await db
-    .select()
-    .from(guildInvites)
-    .where(eq(guildInvites.guildId, guildId))
-    .orderBy(desc(guildInvites.createdAt))
-    .limit(50);
-  return rows.map((r) => ({ ...r, problem: inviteProblem(r) }));
+export async function listActiveInvites(guildId: string) {
+  const rows = unwrap(
+    await supabase
+      .from("guild_invites")
+      .select("*")
+      .eq("guild_id", guildId)
+      .is("revoked_at", null)
+      .order("created_at", { ascending: false })
+      .limit(50),
+  );
+  const now = Date.now();
+  return rows.filter(
+    (i) => (!i.expires_at || Date.parse(i.expires_at) > now) && (i.max_uses === null || i.use_count < i.max_uses),
+  );
 }
 
-/** Davet sayfası için herkese açık özet (giriş yapmamış kullanıcı da görebilir). */
-export async function getInvitePreview(code: string) {
-  const [row] = await db
-    .select({ invite: guildInvites, guildId: guilds.id, guildName: guilds.name, slug: guilds.slug, serverName: guilds.serverName, gameName: gameTemplates.name })
-    .from(guildInvites)
-    .innerJoin(guilds, eq(guilds.id, guildInvites.guildId))
-    .innerJoin(gameTemplates, eq(gameTemplates.id, guilds.gameTemplateId))
-    .where(eq(guildInvites.code, code))
-    .limit(1);
-  if (!row) return null;
-  const [{ total }] = (await db.select({ total: count() }).from(guildMembers).where(eq(guildMembers.guildId, row.guildId))) as [{ total: number }];
-  return { ...row, memberCount: total, problem: inviteProblem(row.invite) };
+export function inviteMessage(guildName: string, code: string) {
+  return `${guildName} loncasına katıl! Lonca Online uygulamasında "Davet koduyla katıl"a dokun ve bu kodu gir: ${code.toUpperCase()}\nlonca://davet/${code}`;
 }

@@ -1,78 +1,88 @@
 name: Android APK
 
-# Actions sekmesinden elle çalıştırılır. İmzalı APK'yı üretir, public/indir/ altına koyup
-# main'e commit eder; Vercel yeni yayında dosyayı /indir sayfasından sunar.
+# Elle çalıştırma: Actions → Android APK → Run workflow (APK, çalıştırmanın Artifacts bölümünde).
+# Releases'ta yeni sürüm yayınlanınca (ör. v0.2.0) APK o sürüme de eklenir.
 on:
   workflow_dispatch:
-    inputs:
-      site_url:
-        description: "Sitenin adresi (ör. https://lonca-online.vercel.app). Boşsa SITE_URL değişkeni kullanılır."
-        required: false
-      version_name:
-        description: "Sürüm adı"
-        required: true
-        default: "0.1.0"
+  release:
+    types: [published]
 
 permissions:
   contents: write
 
-concurrency:
-  group: android-apk
-  cancel-in-progress: false
-
 jobs:
   apk:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     env:
-      SITE_URL: ${{ inputs.site_url || vars.SITE_URL }}
-      VERSION_NAME: ${{ inputs.version_name }}
+      EXPO_PUBLIC_SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
+      EXPO_PUBLIC_SUPABASE_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_KEY }}
+      EXPO_PUBLIC_DISCORD_ENABLED: ${{ vars.EXPO_PUBLIC_DISCORD_ENABLED || 'false' }}
       VERSION_CODE: ${{ github.run_number }}
+      NODE_ENV: production
     steps:
       - uses: actions/checkout@v4
 
       - name: Ayarları kontrol et
         env:
-          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
-          if [ -z "$SITE_URL" ]; then
-            echo "::error::Site adresi yok. site_url girin ya da depo ayarlarında SITE_URL değişkenini tanımlayın."; exit 1
+          missing=""
+          [ -n "$EXPO_PUBLIC_SUPABASE_URL" ] || missing="$missing EXPO_PUBLIC_SUPABASE_URL(variable)"
+          [ -n "$EXPO_PUBLIC_SUPABASE_KEY" ] || missing="$missing EXPO_PUBLIC_SUPABASE_KEY(variable)"
+          [ -n "$KEYSTORE" ] || missing="$missing ANDROID_KEYSTORE_BASE64(secret)"
+          if [ -n "$missing" ]; then
+            echo "::error::Eksik ayar:$missing — README'deki 'APK üretimi' bölümüne bakın."
+            exit 1
           fi
-          if [ -z "$KEYSTORE_B64" ]; then
-            echo "::error::ANDROID_KEYSTORE_BASE64 sırrı yok. README'deki 'Android uygulaması' bölümüne bakın."; exit 1
-          fi
+          if [ "$GITHUB_EVENT_NAME" = "release" ]; then v="${GITHUB_REF_NAME#v}"; else v="$(node -p "require('./app.json').expo.version")"; fi
+          echo "VERSION_NAME=$v" >> "$GITHUB_ENV"
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 21 }
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
 
-      - name: Android SDK paketleri
-        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null
+      - run: npm ci
 
-      - name: APK'yı derle ve imzala
+      - name: İmza anahtarı
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.jks"
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+
+      - name: Android projesini üret
+        run: npx expo prebuild -p android --no-install
+
+      - name: APK derle
         working-directory: android
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+
+      - name: İmzayı doğrula
         run: |
-          export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/release.jks"
-          echo "$KEYSTORE_B64" | base64 -d > "$ANDROID_KEYSTORE_PATH"
-          ./gradlew assembleRelease --no-daemon
-          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs app/build/outputs/apk/release/app-release.apk | grep SHA-256
-          rm -f "$ANDROID_KEYSTORE_PATH"
+          apk=android/app/build/outputs/apk/release/app-release.apk
+          "$ANDROID_HOME"/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/apksigner verify --print-certs "$apk" | grep -E "SHA-256|Signer"
+          cp "$apk" "lonca-online-${VERSION_NAME}.apk"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: lonca-online-${{ inputs.version_name }}
-          path: android/app/build/outputs/apk/release/app-release.apk
+          name: lonca-online-${{ env.VERSION_NAME }}
+          path: lonca-online-*.apk
+          retention-days: 30
 
-      - name: APK'yı siteye koy
+      - name: APK'yı sürüme ekle
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p public/indir
-          cp android/app/build/outputs/apk/release/app-release.apk public/indir/lonca-online.apk
-          printf '{ "versionName": "%s", "versionCode": %s }\n' "$VERSION_NAME" "$VERSION_CODE" > public/indir/version.json
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/indir
-          git commit -m "chore(android): APK $VERSION_NAME ($VERSION_CODE)"
-          git push
+          gh release upload "$GITHUB_REF_NAME" lonca-online-*.apk --clobber

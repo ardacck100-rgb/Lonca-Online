@@ -1,46 +1,68 @@
-import Link from "next/link";
-import type { ComponentProps } from "react";
-import { cn } from "@/lib/cn";
+import { ActivityIndicator, Pressable, type PressableProps, StyleSheet, Text, View } from "react-native";
+import { colors, radius } from "@/lib/theme";
 
-const variants = {
-  primary: "bg-accent text-accent-fg hover:brightness-110 font-semibold",
-  secondary: "bg-surface-2 text-fg border border-border hover:bg-border/60",
-  ghost: "text-muted hover:text-fg hover:bg-surface-2",
-  danger: "bg-danger/15 text-danger border border-danger/30 hover:bg-danger/25",
-} as const;
+type Variant = "primary" | "secondary" | "ghost" | "danger";
 
-const sizes = {
-  sm: "h-9 px-3 text-sm",
-  md: "h-11 px-4 text-sm",
-} as const;
+type Props = Omit<PressableProps, "children" | "style"> & {
+  title: string;
+  variant?: Variant;
+  size?: "md" | "sm";
+  loading?: boolean;
+  /** Sol ikon vb. */
+  left?: React.ReactNode;
+  style?: PressableProps["style"];
+};
 
-type Variant = keyof typeof variants;
-type Size = keyof typeof sizes;
-
-export function buttonClass(variant: Variant = "primary", size: Size = "md", className?: string) {
-  return cn(
-    "inline-flex items-center justify-center gap-2 rounded-lg transition select-none",
-    "disabled:opacity-50 disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-accent",
-    variants[variant],
-    sizes[size],
-    className,
+export function Button({ title, variant = "primary", size = "md", loading, disabled, left, style, ...props }: Props) {
+  const off = disabled || loading;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ disabled: !!off, busy: !!loading }}
+      disabled={off}
+      style={(state) => [
+        styles.base,
+        size === "sm" && styles.sm,
+        styles[variant],
+        state.pressed && styles.pressed,
+        off && styles.disabled,
+        typeof style === "function" ? style(state) : style,
+      ]}
+      {...props}
+    >
+      <View style={styles.row}>
+        {loading ? <ActivityIndicator size="small" color={textColor[variant]} /> : left}
+        <Text style={[styles.text, size === "sm" && styles.textSm, { color: textColor[variant] }]} numberOfLines={1}>
+          {title}
+        </Text>
+      </View>
+    </Pressable>
   );
 }
 
-export function Button({
-  variant,
-  size,
-  className,
-  ...props
-}: ComponentProps<"button"> & { variant?: Variant; size?: Size }) {
-  return <button className={buttonClass(variant, size, className)} {...props} />;
-}
+const textColor: Record<Variant, string> = {
+  primary: colors.accentFg,
+  secondary: colors.fg,
+  ghost: colors.fg,
+  danger: colors.danger,
+};
 
-export function ButtonLink({
-  variant,
-  size,
-  className,
-  ...props
-}: ComponentProps<typeof Link> & { variant?: Variant; size?: Size }) {
-  return <Link className={buttonClass(variant, size, className)} {...props} />;
-}
+const styles = StyleSheet.create({
+  base: {
+    minHeight: 48,
+    paddingHorizontal: 18,
+    borderRadius: radius.md,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  sm: { minHeight: 38, paddingHorizontal: 12, borderRadius: radius.sm },
+  primary: { backgroundColor: colors.accent },
+  secondary: { backgroundColor: colors.surface2, borderWidth: 1, borderColor: colors.border },
+  ghost: { backgroundColor: "transparent" },
+  danger: { backgroundColor: "transparent", borderWidth: 1, borderColor: colors.danger },
+  pressed: { opacity: 0.8 },
+  disabled: { opacity: 0.5 },
+  row: { flexDirection: "row", alignItems: "center", gap: 8 },
+  text: { fontSize: 16, fontWeight: "700" },
+  textSm: { fontSize: 14 },
+});

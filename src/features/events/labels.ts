@@ -10,6 +10,7 @@ export const EVENT_TYPE_LABELS: Record<EventType, string> = {
   other: "Diğer",
 };
 
+/** Rozet renkleri (theme.tone adları). */
 export const EVENT_TYPE_TONES: Record<EventType, string> = {
   raid: "violet",
   pvp: "red",

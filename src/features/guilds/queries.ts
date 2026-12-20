@@ -1,46 +1,24 @@
-import "server-only";
-import { asc, count, eq } from "drizzle-orm";
-import { db } from "@/db";
-import { gameTemplates, guildMembers, guilds } from "@/db/schema";
+import { unwrap } from "@/lib/api";
+import { supabase } from "@/lib/supabase";
+import type { MemberFieldDefinition } from "@/features/games/member-fields";
+import type { EventPresetDefinition } from "@/features/games/define";
+import type { Database } from "@/lib/database.types";
 
-export async function listMyGuilds(userId: string) {
-  const mine = db
-    .select({ guildId: guildMembers.guildId, role: guildMembers.role })
-    .from(guildMembers)
-    .where(eq(guildMembers.userId, userId))
-    .as("mine");
+type Tables = Database["public"]["Tables"];
+export type GameClass = Tables["game_classes"]["Row"];
+export type GameTemplate = Omit<Tables["game_templates"]["Row"], "member_fields" | "event_presets"> & {
+  member_fields: MemberFieldDefinition[];
+  event_presets: EventPresetDefinition[];
+};
+export type GameTemplateWithClasses = GameTemplate & { game_classes: GameClass[] };
 
-  const memberCounts = db
-    .select({ guildId: guildMembers.guildId, total: count().as("total") })
-    .from(guildMembers)
-    .groupBy(guildMembers.guildId)
-    .as("member_counts");
-
-  return db
-    .select({
-      slug: guilds.slug,
-      name: guilds.name,
-      serverName: guilds.serverName,
-      role: mine.role,
-      gameName: gameTemplates.name,
-      memberCount: memberCounts.total,
-    })
-    .from(mine)
-    .innerJoin(guilds, eq(guilds.id, mine.guildId))
-    .innerJoin(gameTemplates, eq(gameTemplates.id, guilds.gameTemplateId))
-    .innerJoin(memberCounts, eq(memberCounts.guildId, guilds.id))
-    .orderBy(asc(guilds.name));
+export async function listMyGuilds() {
+  return unwrap(await supabase.from("my_guilds").select("*").order("name"));
 }
 
-export async function listGameTemplates() {
-  return db
-    .select({
-      key: gameTemplates.key,
-      name: gameTemplates.name,
-      minLevel: gameTemplates.minLevel,
-      maxLevel: gameTemplates.maxLevel,
-      partySize: gameTemplates.partySize,
-    })
-    .from(gameTemplates)
-    .orderBy(asc(gameTemplates.sortOrder));
+export async function listTemplates(): Promise<GameTemplateWithClasses[]> {
+  const rows = unwrap(
+    await supabase.from("game_templates").select("*, game_classes(*)").order("sort_order").order("sort_order", { referencedTable: "game_classes" }),
+  );
+  return rows as unknown as GameTemplateWithClasses[];
 }

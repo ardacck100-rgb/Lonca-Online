@@ -1,5 +1,5 @@
 # Kullanım: python3 scripts/assets/make-icons.py .   (Pillow gerekir)
-"""Logo'dan web (PWA) ve Android ikonlarını üretir. Kalkan şekli logo.tsx'teki SVG path ile aynı."""
+"""Uygulama ikonlarını (assets/images) altın kalkan logosundan üretir."""
 import os, sys
 from PIL import Image, ImageDraw
 
@@ -47,20 +47,15 @@ def save(img, path):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     img.save(path, optimize=True)
 
-web = os.path.join(root, "src/app")
-save(rounded(512), os.path.join(root, "public/icons/icon-512.png"))
-save(rounded(192), os.path.join(root, "public/icons/icon-192.png"))
-# maskable: tam dolu altın zemin, kalkan güvenli bölgede (%80 içinde)
-m = Image.new("RGBA", (512, 512), GOLD); m.alpha_composite(shield(512, 0.5, DARK, (0, 0, 0, 0)))
-save(m, os.path.join(root, "public/icons/maskable-512.png"))
-save(rounded(180, 0.0, 0.6).convert("RGB") if False else Image.alpha_composite(Image.new("RGBA", (180, 180), GOLD), shield(180, 0.6, DARK, (0, 0, 0, 0))), os.path.join(web, "apple-icon.png"))
-save(rounded(64), os.path.join(web, "icon.png"))
-
-# Android: eski tip launcher (rounded) + uyarlanabilir ön plan (108dp, güvenli alan 66dp)
-res = os.path.join(root, "android/app/src/main/res")
-for name, px in {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}.items():
-    save(rounded(px), f"{res}/mipmap-{name}/ic_launcher.png")
-    fg = px * 108 // 48
-    save(shield(fg, 0.5, DARK, (0, 0, 0, 0)), f"{res}/mipmap-{name}/ic_launcher_foreground.png")
-    save(shield(px * 2, 0.5, GOLD, (0, 0, 0, 0)), f"{res}/drawable-{name}/splash.png")
+img = os.path.join(root, "assets/images")
+# Ana ikon (1024): tam dolu altın zemin; Android/iOS kendi köşe yuvarlamasını uygular.
+full = Image.new("RGBA", (1024, 1024), GOLD); full.alpha_composite(shield(1024, 0.62, DARK, (0, 0, 0, 0)))
+save(full, f"{img}/icon.png")
+# Android uyarlanabilir ikon: ön plan güvenli alanda (%66 içinde), arka plan altın, tek renk sürüm.
+save(shield(1024, 0.42, DARK, (0, 0, 0, 0)), f"{img}/android-icon-foreground.png")
+save(Image.new("RGBA", (1024, 1024), GOLD), f"{img}/android-icon-background.png")
+save(shield(1024, 0.42, (255, 255, 255, 255), (0, 0, 0, 0)), f"{img}/android-icon-monochrome.png")
+# Açılış ekranı: koyu zemin üstünde altın kalkan.
+save(shield(512, 0.9, GOLD, (0, 0, 0, 0)), f"{img}/splash-icon.png")
+save(rounded(64), f"{img}/favicon.png")
 print("ok")

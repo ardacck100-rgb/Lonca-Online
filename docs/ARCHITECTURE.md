@@ -1,166 +1,102 @@
-# Lonca Paneli — Mimari
+# Lonca Online — Mimari
 
-Bu doküman üç şeyi anlatır: **veri modeli**, **klasör yapısı** ve **önemli kararlar**.
-Kod tek bir oyuna bağlı değildir; oyuna özgü her şey bir **oyun şablonundan** gelir.
+Android uygulaması (Expo / React Native) + Supabase (PostgreSQL, Auth). Ayrı bir sunucu yoktur:
+uygulama doğrudan Supabase'e bağlanır, güvenlik kuralları veritabanının içindedir.
 
----
+```
+Telefon (APK)  ──supabase-js──▶  Supabase
+  ekranlar                         Auth (e-posta, Discord)
+  okuma: tablolar / görünümler     PostgREST ─▶ RLS politikaları (okuma)
+  yazma: rpc("create_guild", …)               └▶ SECURITY DEFINER fonksiyonlar (yazma + iş kuralları)
+```
 
 ## 1. Veritabanı şeması
 
-```
-                      ┌──────────────────┐
-                      │  game_templates  │  oyun başına 1 satır (KO, Rise, Metin2, Genel…)
-                      │  key, min/max_lv │  party_size, currency_name, member_fields(jsonb)
-                      └───────┬──────────┘
-                    1..n      │      1..n
-          ┌───────────────────┼──────────────────────┐
-          ▼                   ▼                      │
- ┌────────────────┐   ┌───────────────┐              │
- │  game_classes  │   │    guilds     │──────────────┘ game_template_id (RESTRICT)
- │ key, name,     │   │ slug, name,   │
- │ archetype      │   │ server_name,  │
- └──────┬─────────┘   │ timezone,     │
-        │             │ visibility    │
-        │             └──┬─────┬───┬──┘
-        │        1..n    │     │   │ 1..n
-        │   ┌────────────┘     │   └──────────────┐
-        │   ▼                  ▼                  ▼
-        │ ┌───────────────┐ ┌──────────────┐ ┌──────────────┐
-        │ │ guild_members │ │ guild_invites│ │    events    │
-        │ │ user_id, role │ │ code, role,  │ │ type, title, │
-        │ └──┬────────┬───┘ │ max_uses,    │ │ starts_at…   │
-        │    │ 1..n   │     │ expires_at   │ └──────┬───────┘
-        │    ▼        │     └──────────────┘        │ 1..n
-        │ ┌──────────────┐  │                       ▼
-        └▶│  characters  │  │ 1..n      ┌────────────────────┐
-          │ name, level, │◀─┼───────────│ event_attendances  │
-          │ is_main,     │  └──────────▶│ status, note       │
-          │ attributes   │              └────────────────────┘
-          └──────────────┘
+`supabase/migrations/` altında üç dosya: **şema**, **güvenlik** (RLS, görünümler), **API** (fonksiyonlar).
 
- users ─┬─ sessions / accounts / verifications   (Better Auth tabloları)
-        └─ guild_members.user_id                 (bir kullanıcı N loncada olabilir)
-```
-
-### Tablolar (MVP — migration'da var)
-
-| Tablo | Amaç | Önemli alanlar / kısıtlar |
+| Tablo | Ne tutar | Önemli kurallar |
 |---|---|---|
-| `users`, `sessions`, `accounts`, `verifications` | Kimlik (Better Auth yönetir) | `accounts.provider_id = 'discord'` + `account_id` → Discord kullanıcı kimliği (ileride bot için) |
-| `game_templates` | Oyun şablonu | `key` benzersiz, `min_level ≤ max_level`, `party_size`, `currency_name`, `member_fields jsonb`, `event_presets jsonb` |
-| `game_classes` | Şablonun sınıfları | `(template_id, key)` benzersiz, **`archetype`**: tank / healer / melee_dps / ranged_dps / support |
-| `guilds` | Lonca (kiracı) | `slug` benzersiz, `visibility` (private/public), `timezone` |
-| `guild_members` | Kullanıcı ↔ lonca üyeliği | `(guild_id, user_id)` benzersiz, `role` (leader/officer/member), **loncada en fazla 1 lider** (kısmi benzersiz indeks) |
-| `characters` | Oyun içi karakter | `(guild_id, lower(name))` benzersiz, üye başına tek `is_main`, `attributes jsonb` (şablonun ek alanları) |
-| `guild_invites` | Davet linkleri | `code` benzersiz, `role`, `max_uses`, `use_count`, `expires_at`, `revoked_at` |
-| `events` | Takvim etkinliği | `type` (raid/pvp/boss/dungeon/meeting/other), `preset_key` (oyuna özel etkinlik), `starts_at`/`ends_at` (UTC), `status`, `min_level`, `capacity` |
-| `event_attendances` | Katılım (RSVP) | PK `(event_id, member_id)`, `status` (going/maybe/declined), opsiyonel `character_id` |
+| `profiles` | Kullanıcının görünen adı | `auth.users`'a bağlı; kayıtta tetikleyiciyle oluşur |
+| `game_templates` | Oyun: level aralığı, party boyutu, para birimi, ek alanlar, hazır etkinlikler | Herkes okuyabilir |
+| `game_classes` | Oyunun sınıfları + **arketip** (tank, healer, melee_dps…) | `(template_id, key)` tekil |
+| `guilds` | Lonca: ad, slug, oyun, sunucu, saat dilimi, görünürlük | Oyun sonradan değişmez |
+| `guild_members` | Üyelik ve rol (lider / yardımcı / üye) | Lonca başına tek lider; `user_id` boşsa **hesapsız üye** |
+| `characters` | Karakter: ad, sınıf, level, ana karakter mi, oyuna özel alanlar | Üye başına tek ana karakter; lonca içinde ad tekil |
+| `guild_invites` | Davet kodu, rol, kullanım sınırı, süre | Belirli bir hesapsız üyeye bağlanabilir (tek kullanımlık) |
+| `events` | Etkinlik: tür, oyun etkinliği (`preset_key`), zaman (UTC), kontenjan, min. level | |
+| `event_attendances` | Katılıyorum / Belki / Yokum + hangi karakterle | Kontenjan ve min. level kontrolü |
 
-### Oyun şablonları nasıl tutuluyor?
+**Kiracı izolasyonu:** lonca verisi tutan her tabloda `guild_id` var. `characters` ve
+`event_attendances` aynı loncaya **bileşik yabancı anahtarla** bağlı; başka loncanın etkinliğine
+üye yazmak veritabanı hatası verir.
 
-- **Tanım kodda, çalışma anında veritabanında.** Hazır şablonlar `src/features/games/templates/*.ts`
-  dosyalarında tip güvenli olarak yazılır; `npm run db:seed` bunları `game_templates` + `game_classes`
-  tablolarına **upsert** eder. Uygulama her zaman veritabanını okur.
-- Böylece: yeni oyun eklemek = tek dosya + seed; sınıflar FK ile bağlanır (yetim sınıf olmaz);
-  ileride kullanıcıların kendi şablonunu oluşturması (DB'ye doğrudan yazma) mümkün.
-- **Oyundan bağımsız kalmanın anahtarı `archetype`'tır.** "Rahip", "Şaman", "Priest" farklı isimler ama
-  hepsi `healer`. Party önerisi isimlere değil arketiplere bakar.
-- **Oyuna özel ek alanlar** (`member_fields`): ör. Knight Online için *Irk (El Morad / Karus)*,
-  Metin2 için *Krallık (Shinsoo / Chunjo / Jinno)*. Şablon alanı tanımlar, değer
-  `characters.attributes` içinde saklanır, form otomatik çizilir ve Zod ile doğrulanır.
+### Oyun şablonları
 
-- **Oyuna özel etkinlikler** (`event_presets`): KO için CSW, BDW, Juraid…; Rise için Castle Defence War,
-  Titan's Arena…; Metin2 için Lonca Savaşı, Meley… Etkinlik formunda seçilir, başlık/tür/süre dolar.
-  `events.type` oyundan bağımsız kategori olarak kalır (istatistik ve party mantığı buna bakar),
-  `events.preset_key` hangi oyun etkinliği olduğunu tutar.
+- **Tanım kodda, çalışma anında veritabanında.** `src/features/games/templates/*.ts` tip güvenli
+  tanımlardır; `npm run db:templates` bunlardan `supabase/templates.sql` üretir (idempotent upsert).
+- **Oyundan bağımsızlığın anahtarı `archetype`.** "Rahip", "Şaman", "Priest" farklı isimler ama hepsi
+  `healer`; party önerisi isimlere değil arketiplere bakacak.
+- **Oyuna özel alanlar** (`member_fields`): KO'da ırk, Metin2'de krallık ve şampiyon seviyesi gibi. Şablon alanı
+  tanımlar, değer `characters.attributes` içinde saklanır; form otomatik çizilir, veritabanı doğrular.
+- **Oyuna özel etkinlikler** (`event_presets`): CSW, Juraid, Lonca Savaşı… Formda seçilince başlık, tür
+  ve süre dolar. `events.type` genel kategori olarak kalır.
 
-### Kiracı izolasyonu (multi-tenant)
+### Güvenlik modeli
 
-- Lonca verisi tutan **her tabloda `guild_id`** vardır.
-- Çapraz lonca sızıntısı **veritabanı seviyesinde** engellenir: `characters (guild_id, member_id)` ve
-  `event_attendances (guild_id, event_id)` / `(guild_id, member_id)` **bileşik yabancı anahtarlarla**
-  aynı loncaya ait satırlara bağlıdır. Başka loncanın etkinliğine üye yazmak FK hatası verir.
-- Uygulama tarafında tüm lonca sorguları `requireGuildAccess(slug, izin)` üzerinden geçer.
-- Supabase'e taşınırsa aynı kurala **RLS politikası** eklenebilir (`guild_id IN (üyesi olduğum loncalar)`).
+- İstemci tabloları **yalnızca okur**; her satırı RLS süzer (`private.is_member(guild_id)`).
+- Tüm yazmalar `public` şemadaki **fonksiyonlardan** geçer (`create_guild`, `save_event`,
+  `set_attendance`…). Yetki ve iş kuralları orada, tek yerde kontrol edilir; istemci atlatamaz.
+- Hatalar `P0001` koduyla Türkçe mesaj + alan adı (hint) olarak döner; form ilgili alanın altında gösterir.
+- `anon` rolü sadece oyun şablonlarını okuyabilir.
 
 ### Sonraki aşamalar için hazır kancalar
 
-Bu tablolar **henüz oluşturulmadı** (kullanılmayan tablo migration'a girmez), ama mevcut şema onları
-değişiklik gerektirmeden kabul eder:
-
-| Özellik | Eklenecek tablolar | MVP'de hazır olan |
+| Özellik | Eklenecek tablolar | Bugün hazır olan |
 |---|---|---|
-| Otomatik party önerisi | `parties (id, guild_id, event_id, name)`, `party_slots (party_id, guild_id, character_id, archetype)` | `game_classes.archetype`, `game_templates.party_size`, `event_attendances.character_id`, `characters.level` |
-| Lonca kasası | `treasury_entries (id, guild_id, amount bigint, direction in/out, member_id, reason, created_by, created_at)` — append-only defter, bakiye = toplam | `game_templates.currency_name` (Noah / Yang / Altın) |
-| Loot dağıtımı | `loot_entries (id, guild_id, event_id?, item_name, quantity, recipient_member_id, value?, note, created_by)` | `events`, `guild_members` |
-| Discord botu | `guild_integrations (guild_id, provider, external_guild_id, channel_id, settings jsonb)`, `event_reminders (event_id, guild_id, remind_at, sent_at)` | `accounts` içindeki Discord kimliği, `events.starts_at` (UTC), `guilds.timezone` |
-| Herkese açık çok loncalı | `guild_join_requests (guild_id, user_id, status)` | `guilds.slug`, `guilds.visibility`, her tabloda `guild_id` |
-
----
+| Otomatik party önerisi | `parties`, `party_slots (party_id, guild_id, character_id)` | `game_classes.archetype`, `game_templates.party_size`, `event_attendances.character_id`, `characters.level` |
+| Lonca kasası | `treasury_entries` (yalnız eklenen defter; bakiye = toplam) | `game_templates.currency_name` |
+| Loot kaydı | `loot_entries (guild_id, event_id?, item_name, recipient_member_id, …)` | `events`, `guild_members` |
+| Discord botu, hatırlatmalar | `guild_integrations`, `event_reminders` | Supabase Auth'taki Discord kimliği, `events.starts_at` (UTC), `guilds.timezone` |
+| Herkese açık loncalar | `guild_join_requests` | `guilds.slug`, `guilds.visibility`, her tabloda `guild_id` |
 
 ## 2. Klasör yapısı
 
 ```
-lonca/
-├─ android/                      ← siteyi saran Android kabuğu (TWA); kendi ekranı yok
-├─ docs/ARCHITECTURE.md          ← bu dosya
-├─ drizzle/                      ← üretilen SQL migration'ları (drizzle-kit)
-├─ scripts/
-│  ├─ seed.ts                    ← oyun şablonlarını DB'ye yazar
-│  └─ reset-e2e-db.ts            ← e2e için temiz veritabanı
-├─ tests/
-│  ├─ unit/                      ← saf mantık (izinler, şablon doğrulama, saat dilimi)
-│  ├─ integration/               ← gerçek Postgres: kiracı izolasyonu, tek lider, sorgular
-│  └─ e2e/                       ← Playwright ile uçtan uca akış
-└─ src/
-   ├─ app/                       ← SADECE yönlendirme + sayfa kompozisyonu (ince)
-   │  ├─ (auth)/giris, kayit
-   │  ├─ (panel)/loncalar, loncalar/yeni
-   │  ├─ (panel)/lonca/[slug]/   ← özet, uyeler(/[memberId], /davet),
-   │  │                             etkinlikler(/yeni, /[eventId], /duzenle), ayarlar
-   │  ├─ davet/[code]/
-   │  ├─ indir/                  ← APK indirme sayfası
-   │  ├─ manifest.ts, .well-known/assetlinks.json  ← PWA + Android doğrulaması
-   │  └─ api/auth/[...all]/      ← Better Auth handler
-   ├─ db/
-   │  ├─ index.ts                ← bağlantı (postgres.js + drizzle)
-   │  └─ schema/                 ← auth.ts, games.ts, guilds.ts, events.ts
-   ├─ features/                  ← dikey dilimler: her özellik kendi kodunu taşır
-   │  ├─ auth/                   ← oturum DAL'ı, giriş/kayıt formları
-   │  ├─ games/                  ← şablon tanımları, ek alan doğrulayıcısı
-   │  ├─ guilds/                 ← erişim kontrolü, izinler, oluşturma
-   │  ├─ members/                ← üye listesi, karakter, rol
-   │  ├─ invites/                ← davet linkleri
-   │  └─ events/                 ← takvim, katılım
-   │     ├─ queries.ts           ← okuma (server-only)
-   │     ├─ actions.ts           ← Server Action'lar (yazma + yetki kontrolü)
-   │     ├─ schemas.ts           ← Zod (istemci + sunucu ortak)
-   │     └─ components/          ← özelliğe ait UI
-   ├─ components/ui/             ← tasarım sistemi (Button, Input, Card…)
-   ├─ lib/                       ← auth yapılandırması, env, tarih/saat yardımcıları
-   └─ proxy.ts                   ← oturum çerezi yoksa korunan sayfalardan yönlendirme
+src/
+  app/                      Ekranlar (expo-router, dosya = rota)
+    (auth)/                 giris, kayit
+    (app)/                  giriş gerektirir: lonca listesi, yeni lonca, davetle katıl, profil
+      lonca/[id]/(tabs)/    Özet · Üyeler · Takvim · Lonca sekmeleri
+      lonca/[id]/…          üye, karakter, etkinlik, davetler, ayarlar
+    davet/[code].tsx        lonca://davet/<kod> bağlantısı
+  features/<alan>/          auth, guilds, members, events, invites, games
+    queries.ts              okuma sorguları
+    components.tsx          alana özel bileşenler
+  components/ui/            Düğme, alanlar, kart, rozet… (tema: src/lib/theme.ts)
+  lib/                      supabase istemcisi, rpc yardımcısı, form/sorgu kancaları, tarih
+supabase/
+  migrations/               şema → güvenlik → API
+  templates.sql, kurulum.sql  üretilir (npm run db:templates)
+plugins/                    Expo config plugin: APK imzası
+tests/  unit/ db/ e2e/      saf fonksiyonlar · gerçek Supabase API'si · telefon boyutunda uçtan uca
 ```
-
----
 
 ## 3. Önemli kararlar
 
-1. **Drizzle ORM + düz PostgreSQL** — Supabase dahil her Postgres'te çalışır, şema TypeScript'te,
-   migration'lar okunabilir SQL. Supabase'e bağımlı kalmadan yerelde test edilebilir.
-2. **Better Auth** — e-posta/şifre + Discord OAuth tek yapılandırmada; tablolar bizim şemamızda
-   (Drizzle adaptörü). Auth.js'in bakım moduna geçmesi sonrası yeni projeler için önerilen yol.
-   Magic link istenirse tek eklenti.
-3. **Üyelik ≠ karakter** — rol üyeliğe, sınıf/level karaktere ait. Bir oyuncunun alt karakterleri
-   olabilir; party önerisi karakter üzerinden çalışır. MVP arayüzü sadece ana karakteri düzenler.
-4. **Şablon lonca oluşturulduktan sonra değişmez** — sınıflar şablona bağlı; oyun değiştirmek tüm
+1. **Ayrı sunucu yok, Supabase.** Ücretsiz katman yeter; yayınlanacak ya da bakımı yapılacak bir
+   sunucu kalmaz. APK doğrudan Supabase'e bağlanır.
+2. **Yazmalar veritabanı fonksiyonlarında.** RLS ile satır bazlı yazma kuralı yazmak karmaşık ve
+   hataya açık; bunun yerine istemci yalnızca okur, her işlem tek bir SQL fonksiyonudur. Aynı kurallar
+   ileride Discord botu veya bir web paneli için de geçerli olur.
+3. **Expo + CNG.** `android/` klasörü depoda tutulmaz, `expo prebuild` ile üretilir; imza bir config
+   plugin'iyle eklenir. Sürüm yükseltmek native dosyalarla uğraşmayı gerektirmez.
+4. **Üyelik ≠ karakter.** Rol üyeliğe, sınıf/level karaktere ait. Alt karakterler desteklenir;
+   etkinliğe hangi karakterle gelindiği kaydedilir.
+5. **Hesapsız üyeler.** Lider, uygulamayı kullanmayan oyuncuyu da listeye ekler; o kişi sonradan ona
+   özel davet koduyla katılınca kayıt hesabına bağlanır, karakterleri ve katılımları korunur.
+6. **Zamanlar UTC saklanır**, lonca saat dilimiyle gösterilir (Hermes'te `Intl` eksikleri yüzünden
+   tarih yardımcıları elle yazıldı).
+7. **Şablon lonca kurulduktan sonra değişmez.** Sınıflar şablona bağlı; oyun değiştirmek bütün
    karakterleri geçersiz kılar. Yeni oyun = yeni lonca.
-5. **Zamanlar UTC saklanır**, lonca saat dilimiyle (`Europe/Istanbul` varsayılan) gösterilir.
-6. **Yetki tek yerde** — `features/guilds/permissions.ts` saf fonksiyon; birim testli. UI sadece
-   gizler, asıl kontrol her Server Action'da tekrar yapılır.
-7. **Form hatalarında girdi korunur** — React 19 action sonrası formu sıfırlar; Server Action hata
-   durumunda gönderilen değerleri geri döndürür ve form bu değerlerle yeniden kurulur.
-8. **Next.js 16 Cache Components** — oturum okuyan her içerik `<Suspense>` içinde akar; sayfa kabuğu
-   anında gelir. Mobilde hissedilir hız farkı yaratır.
-9. **Android = siteyi saran TWA, ayrı uygulama değil** — ekranlar ve iş kuralları tek yerde (Next.js)
-   kalır; ayrı bir mobil istemci için API ve ikinci bir arayüz yazmak gerekmez. APK yalnızca adres,
-   ikon ve imza taşır; sitenin `assetlinks.json`'u imzayı doğrulayınca tam ekran açılır.
+8. **Testler gerçek API'ye karşı.** Veritabanı testleri yerel Supabase'e supabase-js ile, uygulamanın
+   kullandığı yoldan gider; uçtan uca test aynı ekranların web derlemesini telefon boyutunda gezer.

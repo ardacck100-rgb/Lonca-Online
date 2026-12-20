@@ -5,8 +5,14 @@
 
 const LOCALE = "tr-TR";
 
+const PARTS_RE = /(\d+)\/(\d+)\/(\d+),?\s+(\d+):(\d+):(\d+)/;
+
+/**
+ * Bir anın, verilen saat dilimindeki takvim parçaları. formatToParts yerine metni ayrıştırır:
+ * Android'deki Hermes motorunda da aynı şekilde çalışır.
+ */
 function partsInZone(date: Date, timeZone: string) {
-  const fmt = new Intl.DateTimeFormat("en-US", {
+  const text = new Intl.DateTimeFormat("en-US", {
     timeZone,
     hourCycle: "h23",
     year: "numeric",
@@ -15,10 +21,11 @@ function partsInZone(date: Date, timeZone: string) {
     hour: "2-digit",
     minute: "2-digit",
     second: "2-digit",
-  });
-  const map: Record<string, number> = {};
-  for (const p of fmt.formatToParts(date)) if (p.type !== "literal") map[p.type] = Number(p.value);
-  return map as { year: number; month: number; day: number; hour: number; minute: number; second: number };
+  }).format(date);
+  const m = PARTS_RE.exec(text);
+  if (!m) throw new Error(`Tarih ayrıştırılamadı: ${text}`);
+  const [, month, day, year, hour, minute, second] = m.map(Number) as number[];
+  return { year: year!, month: month!, day: day!, hour: hour! % 24, minute: minute!, second: second! };
 }
 
 /** Verilen anda, saat diliminin UTC'den farkı (ms). İstanbul için +3 saat. */
@@ -30,7 +37,7 @@ export function zoneOffsetMs(date: Date, timeZone: string): number {
 
 const LOCAL_INPUT = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/;
 
-/** `<input type="datetime-local">` değerini ("2026-12-21T21:00") lonca saatine göre UTC'ye çevirir. */
+/** "2026-12-21T21:00" biçimindeki değeri ("2026-12-21T21:00") lonca saatine göre UTC'ye çevirir. */
 export function zonedInputToUtc(value: string, timeZone: string): Date | null {
   const m = LOCAL_INPUT.exec(value);
   if (!m) return null;
@@ -43,7 +50,7 @@ export function zonedInputToUtc(value: string, timeZone: string): Date | null {
   return Number.isNaN(result.getTime()) ? null : result;
 }
 
-/** UTC anı, lonca saatinde datetime-local input değerine çevirir (düzenleme formu için). */
+/** UTC anı, lonca saatinde "YYYY-MM-DDTHH:MM" değerine çevirir (düzenleme formu için). */
 export function utcToZonedInput(date: Date, timeZone: string): string {
   const p = partsInZone(date, timeZone);
   const pad = (n: number) => String(n).padStart(2, "0");
@@ -74,15 +81,38 @@ export function formatDateTime(date: Date, timeZone: string): string {
   }).format(date);
 }
 
-/** "3 saat sonra", "2 gün önce" */
+/** "3 saat sonra", "2 gün önce" (Hermes'te Intl.RelativeTimeFormat olmadığı için elle). */
 export function formatRelative(date: Date, now: Date = new Date()): string {
   const diff = date.getTime() - now.getTime();
-  const rtf = new Intl.RelativeTimeFormat(LOCALE, { numeric: "auto" });
   const abs = Math.abs(diff);
   const minute = 60_000, hour = 60 * minute, day = 24 * hour;
-  if (abs < hour) return rtf.format(Math.round(diff / minute), "minute");
-  if (abs < day) return rtf.format(Math.round(diff / hour), "hour");
-  return rtf.format(Math.round(diff / day), "day");
+  let text: string;
+  if (abs < minute) return "şimdi";
+  if (abs < hour) text = `${Math.round(abs / minute)} dakika`;
+  else if (abs < day) text = `${Math.round(abs / hour)} saat`;
+  else {
+    const days = Math.round(abs / day);
+    if (days === 1) return diff > 0 ? "yarın" : "dün";
+    text = `${days} gün`;
+  }
+  return diff > 0 ? `${text} sonra` : `${text} önce`;
+}
+
+/** Lonca saatine göre bugünden başlayan n gün: { key: "2026-12-21", label: "Bugün" | "Yarın" | "Cmt 26 Ara" }. */
+export function upcomingDays(timeZone: string, n: number, now: Date = new Date()) {
+  const today = dayKey(now, timeZone);
+  const base = Date.parse(`${today}T12:00:00Z`);
+  return Array.from({ length: n }, (_, i) => {
+    const d = new Date(base + i * 86_400_000);
+    const key = d.toISOString().slice(0, 10);
+    const label =
+      i === 0
+        ? "Bugün"
+        : i === 1
+          ? "Yarın"
+          : `${new Intl.DateTimeFormat(LOCALE, { timeZone: "UTC", weekday: "short" }).format(d)} ${new Intl.DateTimeFormat(LOCALE, { timeZone: "UTC", day: "numeric", month: "short" }).format(d)}`;
+    return { key, label };
+  });
 }
 
 export const COMMON_TIMEZONES = [

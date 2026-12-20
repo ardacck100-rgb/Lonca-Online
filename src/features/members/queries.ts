@@ -1,76 +1,41 @@
-import "server-only";
-import { and, asc, desc, eq, sql } from "drizzle-orm";
-import { db } from "@/db";
-import { characters, gameClasses, guildMembers, users } from "@/db/schema";
+import { unwrap } from "@/lib/api";
+import type { Database } from "@/lib/database.types";
+import { supabase } from "@/lib/supabase";
+import type { CharacterAttributes } from "@/features/games/member-fields";
 
-const memberSelection = {
-  memberId: guildMembers.id,
-  userId: guildMembers.userId,
-  role: guildMembers.role,
-  joinedAt: guildMembers.joinedAt,
-  userName: users.name,
-  userImage: users.image,
-  characterId: characters.id,
-  characterName: characters.name,
-  level: characters.level,
-  attributes: characters.attributes,
-  classId: gameClasses.id,
-  className: gameClasses.name,
-  classColor: gameClasses.color,
-  archetype: gameClasses.archetype,
-  characterCount: sql<number>`(select count(*) from ${characters} c where c.member_id = ${guildMembers.id})`.mapWith(Number),
+export type MemberOverview = Database["public"]["Views"]["member_overview"]["Row"];
+export type Character = Omit<Database["public"]["Tables"]["characters"]["Row"], "attributes"> & {
+  attributes: CharacterAttributes;
 };
-
-function membersQuery() {
-  return db
-    .select(memberSelection)
-    .from(guildMembers)
-    .innerJoin(users, eq(users.id, guildMembers.userId))
-    .leftJoin(characters, and(eq(characters.memberId, guildMembers.id), eq(characters.isMain, true)))
-    .leftJoin(gameClasses, eq(gameClasses.id, characters.classId))
-    .$dynamic();
-}
-
-export type MemberRow = Awaited<ReturnType<typeof listMembers>>[number];
 
 const ROLE_ORDER = { leader: 0, officer: 1, member: 2 } as const;
 
-/** Üye listesi: rol sırası, sonra level (yüksekten), sonra isim. */
-export async function listMembers(guildId: string) {
-  const rows = await membersQuery().where(eq(guildMembers.guildId, guildId)).orderBy(asc(users.name));
+export async function listMembers(guildId: string): Promise<MemberOverview[]> {
+  const rows = unwrap(await supabase.from("member_overview").select("*").eq("guild_id", guildId));
   return rows.sort(
     (a, b) =>
-      ROLE_ORDER[a.role] - ROLE_ORDER[b.role] ||
-      (b.level ?? 0) - (a.level ?? 0) ||
-      (a.characterName ?? a.userName).localeCompare(b.characterName ?? b.userName, "tr"),
+      ROLE_ORDER[a.role!] - ROLE_ORDER[b.role!] ||
+      (b.main_character_level ?? 0) - (a.main_character_level ?? 0) ||
+      (a.name ?? "").localeCompare(b.name ?? "", "tr"),
   );
 }
 
-export async function getMember(guildId: string, memberId: string) {
-  const [row] = await membersQuery()
-    .where(and(eq(guildMembers.guildId, guildId), eq(guildMembers.id, memberId)))
-    .limit(1);
-  return row ?? null;
+export async function getMember(memberId: string) {
+  return unwrap(await supabase.from("member_overview").select("*").eq("id", memberId).maybeSingle());
 }
 
-/** Üyenin tüm karakterleri: önce ana karakter, sonra eklenme sırası. */
-export async function listCharacters(guildId: string, memberId: string) {
-  return db
-    .select({
-      id: characters.id,
-      name: characters.name,
-      level: characters.level,
-      isMain: characters.isMain,
-      attributes: characters.attributes,
-      classId: characters.classId,
-      className: gameClasses.name,
-      classColor: gameClasses.color,
-      archetype: gameClasses.archetype,
-    })
-    .from(characters)
-    .innerJoin(gameClasses, eq(gameClasses.id, characters.classId))
-    .where(and(eq(characters.guildId, guildId), eq(characters.memberId, memberId)))
-    .orderBy(desc(characters.isMain), asc(characters.createdAt));
+export async function listCharacters(memberId: string): Promise<Character[]> {
+  const rows = unwrap(
+    await supabase.from("characters").select("*").eq("member_id", memberId).order("is_main", { ascending: false }).order("created_at"),
+  );
+  return rows as Character[];
 }
 
-export type CharacterRow = Awaited<ReturnType<typeof listCharacters>>[number];
+export async function getCharacter(characterId: string): Promise<Character | null> {
+  return unwrap(await supabase.from("characters").select("*").eq("id", characterId).maybeSingle()) as Character | null;
+}
+
+export async function listCharactersByIds(ids: string[]): Promise<Character[]> {
+  if (!ids.length) return [];
+  return unwrap(await supabase.from("characters").select("*").in("id", ids)) as Character[];
+}

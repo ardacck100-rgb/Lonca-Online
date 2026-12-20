@@ -2,7 +2,7 @@
  * Hazır oyun şablonlarının tip güvenli tanımı. `defineTemplate` hatalı bir şablonu
  * (çift sınıf anahtarı, ters level aralığı…) seed sırasında değil, yüklenirken yakalar.
  */
-import { EVENT_TYPES, type EventType } from "@/features/events/labels";
+import { EVENT_TYPES, type EventType } from "../events/labels";
 import type { MemberFieldDefinition } from "./member-fields";
 
 export const ARCHETYPES = ["tank", "healer", "melee_dps", "ranged_dps", "support"] as const;

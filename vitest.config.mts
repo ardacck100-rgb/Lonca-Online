@@ -1,12 +1,12 @@
-import { fileURLToPath } from "node:url";
+import path from "node:path";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
-  resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
+  resolve: { alias: { "@": path.resolve(__dirname, "src") } },
   test: {
-    include: ["tests/unit/**/*.test.ts", "tests/integration/**/*.test.ts"],
+    include: ["tests/**/*.test.ts"],
     environment: "node",
-    // Entegrasyon testleri aynı veritabanını paylaşır.
+    testTimeout: 20_000,
     fileParallelism: false,
   },
 });

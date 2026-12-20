@@ -1,6 +1,6 @@
 /**
  * Hazır şablon kaydı. Yeni oyun eklemek: bu klasöre bir dosya ekle, aşağıya kaydet,
- * `npm run db:seed` çalıştır. Uygulama kodunda başka değişiklik gerekmez.
+ * `npm run db:templates` çalıştır (supabase/templates.sql üretilir). Uygulama kodunda başka değişiklik gerekmez.
  */
 import generic from "./generic";
 import knightOnline from "./knight-online";
