@@ -16,3 +16,5 @@ p { margin:0; }
 .code { font:700 28px/1.2 ui-monospace,Menlo,Consolas,monospace; letter-spacing:4px; text-align:center; padding:12px; border:1px dashed var(--border); border-radius:12px; }
 .error { color:var(--danger); }
 ol { margin:0; padding-left:20px; display:flex; flex-direction:column; gap:6px; }
+
+.features { margin:0; padding-left:20px; display:flex; flex-direction:column; gap:8px; }
