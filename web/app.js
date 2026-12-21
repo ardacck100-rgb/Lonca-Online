@@ -1,7 +1,7 @@
 // Ortak: uygulama paketi, depo ve son APK bağlantısı.
 window.LONCA = {
   pkg: "com.loncaonline.app",
-  repo: "ardacck100-rgb/lonca-online-releases",
+  repo: "ardacck100-rgb/Lonca-Online",
   home: new URL("./", document.currentScript.src).href,
   /** lonca://<path> bağlantısını Android'de açan intent adresi; uygulama yoksa indirme sayfasına döner. */
   intent(path) {

@@ -3,10 +3,8 @@
 > Uygulamayı kullananların bunlardan hiçbirini yapması gerekmez. Bu adımlar uygulamanın kendi
 > sunucusunu kurmak ve APK yayınlamak içindir; bir kez yapılır.
 
-Kaynak kod bu gizli depoda, APK'lar ve web sayfaları herkese açık
-[lonca-online-releases](https://github.com/ardacck100-rgb/lonca-online-releases) deposunda durur. Adresleri `app.json` → `expo.extra`
-içinde (`webUrl`, `githubRepo`) ve `web/app.js` başındadır.
-Depoyu çatallarsan bunları kendi adreslerinle değiştir.
+Uygulamanın web adresi ve GitHub deposu `app.json` → `expo.extra` içinde (`webUrl`, `githubRepo`).
+Depoyu çatallarsan bu iki değeri kendi adreslerinle değiştir.
 
 ## 1. Supabase projesi
 
@@ -15,8 +13,8 @@ Depoyu çatallarsan bunları kendi adreslerinle değiştir.
    yapıştır → **Run**. Tablolar, güvenlik kuralları ve oyun şablonları kurulur.
 3. **Authentication → Sign In / Providers → Email**: **Confirm email** seçeneğini kapat.
 4. **Authentication → URL Configuration**:
-   - **Site URL**: `https://ardacck100-rgb.github.io/lonca-online-releases/`
-   - **Redirect URLs**: `https://ardacck100-rgb.github.io/lonca-online-releases/**` ve `lonca://**`
+   - **Site URL**: `https://<kullanıcı>.github.io/<depo>/` (bu depo için `https://ardacck100-rgb.github.io/Lonca-Online/`)
+   - **Redirect URLs**: `https://<kullanıcı>.github.io/<depo>/**` ve `lonca://**`
 5. **Project Settings → API Keys** (veya üstteki **Connect** düğmesi): **Project URL** ve
    **Publishable key** değerlerini not et. İkisi de gizli değildir, uygulamanın içine gömülür.
 
@@ -37,13 +35,14 @@ e-posta sınırını (ör. 30) kontrol et.
 
 ## 2. GitHub ayarları
 
-**`lonca-online-releases` deposu herkese açık kalmalı**: kullanıcılar APK'yı oradan girişsiz indirir, uygulama
-yeni sürümü oradan kontrol eder ve davet/şifre sayfaları oranın GitHub Pages'inde (`gh-pages` dalı) yayınlanır.
-Bu kaynak kod deposu gizli kalabilir.
+**Depo herkese açık (public) olmalı**: arkadaşların APK'yı Releases'tan girişsiz indirir, uygulama yeni
+sürümü oradan kontrol eder ve davet/şifre sayfaları ücretsiz GitHub Pages'te yayınlanır.
+**Settings → General → Danger Zone → Change visibility → Public**.
 
-`web/` klasörü değişince sayfaları yayınla: `npm run publish:web` (o depoya gönderme yetkisi gerekir).
+**Settings → Pages → Build and deployment → Source: GitHub Actions**. Ardından Actions → **Web sayfası**
+→ **Run workflow** (sonrakiler `web/` değişince kendiliğinden yayınlanır).
 
-Bu depoda **Settings → Secrets and variables → Actions**:
+**Settings → Secrets and variables → Actions**:
 
 | Sekme | Ad | Değer |
 |---|---|---|
@@ -66,10 +65,7 @@ Bu depoda **Settings → Secrets and variables → Actions**:
 2. Veritabanı değiştiyse önce 4. adımı yap: yeni APK yeni veritabanı fonksiyonlarını bekler.
 3. **Releases → Draft a new release** → etiket `v0.3.0` (sürümle aynı) → **Publish**.
    **Android APK** iş akışı imzalı APK'yı derleyip o sürüme ekler (~15 dk).
-4. Aynı APK'yı herkese açık depoda da yayınla; kullanıcılar ve uygulama yalnızca orayı görür:
-   `gh release download v0.3.0 -p "*.apk"` ve ardından
-   `gh release create v0.3.0 lonca-online-0.3.0.apk -R ardacck100-rgb/lonca-online-releases --title v0.3.0 --notes "Yenilikler"`.
-5. Uygulamayı açan herkes ana ekranda "Yeni sürüm" kartını görür; dokununca APK iner ve eskisinin
+4. Uygulamayı açan herkes ana ekranda "Yeni sürüm" kartını görür; dokununca APK iner ve eskisinin
    üstüne kurulur.
 
 Deneme derlemesi için: Actions → **Android APK** → **Run workflow** → çalıştırma sayfasındaki

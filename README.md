@@ -22,8 +22,8 @@ Ayrıntılar: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Nasıl kullanılır
 
-1. Son sürümün APK dosyasını **[indirme sayfasından](https://ardacck100-rgb.github.io/lonca-online-releases/)**
-   ya da **[Releases](https://github.com/ardacck100-rgb/lonca-online-releases/releases/latest)** sayfasından telefona indir.
+1. Son sürümün APK dosyasını **[indirme sayfasından](https://ardacck100-rgb.github.io/Lonca-Online/)**
+   ya da **[Releases](../../releases/latest)** sayfasından telefona indir.
 2. Dosyayı aç → "bilinmeyen kaynaklardan yüklemeye izin ver" → **Yükle**.
 3. Uygulamada **Kayıt ol** → **Lonca kur** ya da lider sana kod gönderdiyse **Davet koduyla katıl**.
 
@@ -55,9 +55,7 @@ npm run web               # tarayıcıda telefon görünümü; ya da npm start +
 | `npm run db:types` | `src/lib/database.types.ts`'i yeniden üret |
 
 `web/` klasörü GitHub Pages'te yayınlanan küçük sitedir: indirme sayfası, davet bağlantıları
-(`/davet/?k=KOD`) ve şifre sıfırlama yönlendirmesi (`/sifre/`). Bu depo gizli olduğu için site ve APK'lar
-herkese açık [lonca-online-releases](https://github.com/ardacck100-rgb/lonca-online-releases) deposunda durur.
-`web/` değişince: `npm run publish:web`.
+(`/davet/?k=KOD`) ve şifre sıfırlama yönlendirmesi (`/sifre/`).
 
 Yerel APK: `npx expo prebuild -p android` ve `cd android && ./gradlew assembleRelease`
 (JDK 17 ve Android SDK gerekir; imza için `ANDROID_KEYSTORE_*` ortam değişkenleri).
