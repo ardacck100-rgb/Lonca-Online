@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<fdroid>
+	<repo icon="icon.png" name="Lonca Online" pubkey="30820512308202faa003020102020900871de8d48feea67b300d06092a864886f70d01010c0500303631153013060355040a130c4c6f6e6361204f6e6c696e65311d301b060355040313144c6f6e6361204f6e6c696e6520462d44726f69643020170d3236313232313137303334395a180f32303534303530383137303334395a303631153013060355040a130c4c6f6e6361204f6e6c696e65311d301b060355040313144c6f6e6361204f6e6c696e6520462d44726f696430820222300d06092a864886f70d01010105000382020f003082020a0282020100906c86eb871d5e9727fe48ebb56898971a1fd64a459ac7e903af103642ec2fdf62a0dca8f682ea4a4a566a4a1682b408c83e0f9cac0d58f16434cfc4991c7d05bff37c4cba68cf103c0d4b431c3033144c0b828f981647044f93e6b78453b2def7f854d645d0ba303ccc1d43c1edcf4e3ec357c28d12488720f07675ea9b625dbdeafbb45cd0b185b7faed5324ff07f0ea31484d1e3bdb99424f39fa2ee6bbc31e391fac5af5d5923aa3d98d7ffe8578a1c43a79b98a1fb2f8906577698982b3ec7c5ac2144f22d1da193e40093dbe93ecb500ba0b20762e43ad889fdd8cf4623cef87f46a2b7bcc3e14751e11bcde76891eaa854d1214e07ed5110f6a4f3c916a78a7fb84502d495646fbd6bc22b0ed35d8a93159e21b9749e3e1feca2a8096c27e1752ce9271ea23edc3132f6abe7dc4a11f1dce78097366c71706565410a77fe2531e2d2fc7836f8500dc8f85f5e563ca3ad7c4970369fc15b29a5b091b0b6554787d9f0541cffbcffd0128062fb8dd75bb5ff00644cd10bb064626132ec78e5665628ec21932989222169d9e8e21257d7c37f4f2d87d1a6e22c46eeafa68e83089165bd0ef5581c3a14fa706f33a159a516ede4dfa4daa67369e33ed2db225d8098d9fd93c9bd02c4c70ac0035d058996dcb56d72f445653bf8df1a4a3fd46f4698701ceb63c5899bf5793b15271c993d58e3bdd25f4cee40dc884f8ee210203010001a321301f301d0603551d0e0416041440b49f334a2808f5badc3f7a51f361a9a9bc0dee300d06092a864886f70d01010c0500038202010027511ae1de2ee62676a2bc09e7e3d24d460d1675d4d49501c17022ea7466a9ef11b48fc4e8ce29a1a8faa11f12d13aaf331d242c9296154db7543c12694cab91b1afd5c65eaa0eab9785b27873a694bf708f2061aadb34a4b1e1499cd147070259bd27d97941105af3bd61b432d2e3ef072849018a8411ebf57f754a78453c84b1c09689a573c456cc6f1a8ceefda888e035331f36037bd572e203bb78519aa724f26a45dd7e92d302a75e5c9e8cc47ebbc86106e346096c011781c79c362f4031fa3b379e0b571a0837ba32bf2aa87f98123e99f1736baec3334382b29631532e1fd2472d16222f7e27fd7994496f931e2c73012ba81cc636c38c13447a636248e28ea8d233e9a07ab0a1ccc59d6d3c1130d2676125aab492170effb9d104b83e2b30b9cc5730b4902ec6b817f8dc591c55f1df2e605601b3c238ed0a7c94a9ba59458b0578bc142e164bce267b0df55e0278ceb0fa02ae8caed9b05354afd067f6ef9902d3e3e6dea4471917ec300e79280b59f90740d6b2f59fe11f74a39d088bd25524141ba612048355c724c2e58c35c7425296a295ba720d796e1cfbeb61a5da2222ceb3addd6627eb4629559d64f42bcc684c7ce4881724b76b5b7031192c816e86c437ac075063cd1e0bc64e4a7eed7ba262baa2ea583bc4110c346d7aa7a4823cf010c56a73762f4659464dcc3a07199153cd564d33499f4c4e13e1" timestamp="1797872729" url="https://ardacck100-rgb.github.io/Lonca-Online/fdroid/repo" version="20002">
+		<description>Lonca Online uygulamasının resmi F-Droid deposu. MMORPG loncaları için üye, karakter ve etkinlik takvimi.</description>
+	</repo>
+	<application id="com.loncaonline.app">
+		<id>com.loncaonline.app</id>
+		<added>2026-12-21</added>
+		<lastupdated>2026-12-21</lastupdated>
+		<name>Lonca Online</name>
+		<summary>MMORPG loncaları için üye listesi ve etkinlik takvimi</summary>
+		<desc>Lonca Online, MMORPG loncaları ve arkadaş grupları için bir yönetim uygulamasıdır.
+Knight Online, Rise Online ve Metin2 şablonlarıyla gelir; başka oyunlar için de kullanılabilir.
+
+* Lonca kurma, bağlantı ya da kodla davet, lider / yardımcı / üye rolleri
+* Üye listesi: oyun içi ad, sınıf, level ve alt karakterler
+* Etkinlik takvimi: oyuna özel hazır etkinlikler, haftalık tekrar, kontenjan ve minimum level
+* Katılıyorum / Belki / Yokum ve hangi karakterle geleceğin
+* Etkinlikten önce hatırlatma ve yeni etkinlik bildirimi
+* E-posta ya da Discord ile giriş
+
+Hesabın ve lonca verilerin uygulamanın sunucusunda tutulur.</desc>
+		<license>Unknown</license>
+		<categories>Games,Time</categories>
+		<category>Games</category>
+		<web>https://ardacck100-rgb.github.io/Lonca-Online/</web>
+		<source>https://github.com/ardacck100-rgb/Lonca-Online</source>
+		<tracker>https://github.com/ardacck100-rgb/Lonca-Online/issues</tracker>
+		<changelog>https://github.com/ardacck100-rgb/Lonca-Online/releases</changelog>
+		<author>Lonca Online</author>
+		<marketversion></marketversion>
+		<marketvercode>2</marketvercode>
+		<package>
+			<version>0.2.0</version>
+			<versioncode>2</versioncode>
+			<apkname>lonca-online-0.2.0.apk</apkname>
+			<hash type="sha256">6fac2f57578a3c170369b278b75aa5bc5f8f6c70d92481881a38dfbd2e34feb8</hash>
+			<size>54842410</size>
+			<sdkver>24</sdkver>
+			<targetSdkVersion>36</targetSdkVersion>
+			<added>2026-12-21</added>
+			<sig>33b96af7ec3905344b1a296963243f76</sig>
+			<permissions>ACCESS_NETWORK_STATE,FOREGROUND_SERVICE,INTERNET,POST_NOTIFICATIONS,READ_APP_BADGE,READ_EXTERNAL_STORAGE,RECEIVE_BOOT_COMPLETED,SYSTEM_ALERT_WINDOW,VIBRATE,WAKE_LOCK,WRITE_EXTERNAL_STORAGE,com.anddoes.launcher.permission.UPDATE_COUNT,com.google.android.c2dm.permission.RECEIVE,com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE,com.htc.launcher.permission.READ_SETTINGS,com.htc.launcher.permission.UPDATE_SHORTCUT,com.huawei.android.launcher.permission.CHANGE_BADGE,com.huawei.android.launcher.permission.READ_SETTINGS,com.huawei.android.launcher.permission.WRITE_SETTINGS,com.loncaonline.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION,com.majeur.launcher.permission.UPDATE_BADGE,com.oppo.launcher.permission.READ_SETTINGS,com.oppo.launcher.permission.WRITE_SETTINGS,com.sec.android.provider.badge.permission.READ,com.sec.android.provider.badge.permission.WRITE,com.sonyericsson.home.permission.BROADCAST_BADGE,com.sonymobile.home.permission.PROVIDER_INSERT_BADGE,me.everything.badger.permission.BADGE_COUNT_READ,me.everything.badger.permission.BADGE_COUNT_WRITE</permissions>
+			<uses-permission maxSdkVersion="32" name="android.permission.READ_EXTERNAL_STORAGE"/>
+			<uses-permission maxSdkVersion="32" name="android.permission.WRITE_EXTERNAL_STORAGE"/>
+			<nativecode>arm64-v8a,armeabi-v7a</nativecode>
+		</package>
+	</application>
+</fdroid>

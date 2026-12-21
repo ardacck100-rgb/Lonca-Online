@@ -1,0 +1,183 @@
+{
+  "repo": {
+    "name": {
+      "en-US": "Lonca Online"
+    },
+    "description": {
+      "en-US": "Lonca Online uygulamasının resmi F-Droid deposu. MMORPG loncaları için üye, karakter ve etkinlik takvimi."
+    },
+    "icon": {
+      "en-US": {
+        "name": "/icons/icon.png",
+        "sha256": "84b0aee97f3c1809b2bc6fe354bdf164df764a624329fab118f6fbc61edba01e",
+        "size": 5448
+      }
+    },
+    "address": "https://ardacck100-rgb.github.io/Lonca-Online/fdroid/repo",
+    "timestamp": 1797872729000,
+    "categories": {
+      "Games": {
+        "name": {
+          "en-US": "Games"
+        }
+      },
+      "Time": {
+        "name": {
+          "en-US": "Time"
+        }
+      }
+    }
+  },
+  "packages": {
+    "com.loncaonline.app": {
+      "metadata": {
+        "added": 1797872729000,
+        "categories": [
+          "Games",
+          "Time"
+        ],
+        "changelog": "https://github.com/ardacck100-rgb/Lonca-Online/releases",
+        "issueTracker": "https://github.com/ardacck100-rgb/Lonca-Online/issues",
+        "lastUpdated": 1797872729000,
+        "sourceCode": "https://github.com/ardacck100-rgb/Lonca-Online",
+        "webSite": "https://ardacck100-rgb.github.io/Lonca-Online/",
+        "authorName": "Lonca Online",
+        "name": {
+          "en-US": "Lonca Online"
+        },
+        "summary": {
+          "en-US": "MMORPG loncaları için üye listesi ve etkinlik takvimi"
+        },
+        "description": {
+          "en-US": "Lonca Online, MMORPG loncaları ve arkadaş grupları için bir yönetim uygulamasıdır.\nKnight Online, Rise Online ve Metin2 şablonlarıyla gelir; başka oyunlar için de kullanılabilir.\n\n* Lonca kurma, bağlantı ya da kodla davet, lider / yardımcı / üye rolleri\n* Üye listesi: oyun içi ad, sınıf, level ve alt karakterler\n* Etkinlik takvimi: oyuna özel hazır etkinlikler, haftalık tekrar, kontenjan ve minimum level\n* Katılıyorum / Belki / Yokum ve hangi karakterle geleceğin\n* Etkinlikten önce hatırlatma ve yeni etkinlik bildirimi\n* E-posta ya da Discord ile giriş\n\nHesabın ve lonca verilerin uygulamanın sunucusunda tutulur."
+        },
+        "icon": {
+          "en-US": {
+            "name": "/com.loncaonline.app/en-US/icon_0IWj3fS8mvktDxXK4EbSRmf4sdX7wj0E482jcKtkycg=.png",
+            "sha256": "d085a3ddf4bc9af92d0f15cae046d24667f8b1d5fbc23d04e3cda370ab64c9c8",
+            "size": 11485
+          }
+        },
+        "preferredSigner": "a4be4abba4deac4f5fa439a07e6084a3aa699aea30704a7c5f6339ee3f6ead12"
+      },
+      "versions": {
+        "6fac2f57578a3c170369b278b75aa5bc5f8f6c70d92481881a38dfbd2e34feb8": {
+          "added": 1797872729000,
+          "file": {
+            "name": "/lonca-online-0.2.0.apk",
+            "sha256": "6fac2f57578a3c170369b278b75aa5bc5f8f6c70d92481881a38dfbd2e34feb8",
+            "size": 54842410
+          },
+          "manifest": {
+            "nativecode": [
+              "arm64-v8a",
+              "armeabi-v7a"
+            ],
+            "versionName": "0.2.0",
+            "versionCode": 2,
+            "usesSdk": {
+              "minSdkVersion": 24,
+              "targetSdkVersion": 36
+            },
+            "signer": {
+              "sha256": [
+                "a4be4abba4deac4f5fa439a07e6084a3aa699aea30704a7c5f6339ee3f6ead12"
+              ]
+            },
+            "usesPermission": [
+              {
+                "name": "android.permission.INTERNET"
+              },
+              {
+                "name": "android.permission.READ_EXTERNAL_STORAGE",
+                "maxSdkVersion": 32
+              },
+              {
+                "name": "android.permission.SYSTEM_ALERT_WINDOW"
+              },
+              {
+                "name": "android.permission.VIBRATE"
+              },
+              {
+                "name": "android.permission.WRITE_EXTERNAL_STORAGE",
+                "maxSdkVersion": 32
+              },
+              {
+                "name": "android.permission.ACCESS_NETWORK_STATE"
+              },
+              {
+                "name": "android.permission.RECEIVE_BOOT_COMPLETED"
+              },
+              {
+                "name": "android.permission.POST_NOTIFICATIONS"
+              },
+              {
+                "name": "android.permission.WAKE_LOCK"
+              },
+              {
+                "name": "android.permission.FOREGROUND_SERVICE"
+              },
+              {
+                "name": "com.google.android.c2dm.permission.RECEIVE"
+              },
+              {
+                "name": "com.loncaonline.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+              },
+              {
+                "name": "com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE"
+              },
+              {
+                "name": "com.sec.android.provider.badge.permission.READ"
+              },
+              {
+                "name": "com.sec.android.provider.badge.permission.WRITE"
+              },
+              {
+                "name": "com.htc.launcher.permission.READ_SETTINGS"
+              },
+              {
+                "name": "com.htc.launcher.permission.UPDATE_SHORTCUT"
+              },
+              {
+                "name": "com.sonyericsson.home.permission.BROADCAST_BADGE"
+              },
+              {
+                "name": "com.sonymobile.home.permission.PROVIDER_INSERT_BADGE"
+              },
+              {
+                "name": "com.anddoes.launcher.permission.UPDATE_COUNT"
+              },
+              {
+                "name": "com.majeur.launcher.permission.UPDATE_BADGE"
+              },
+              {
+                "name": "com.huawei.android.launcher.permission.CHANGE_BADGE"
+              },
+              {
+                "name": "com.huawei.android.launcher.permission.READ_SETTINGS"
+              },
+              {
+                "name": "com.huawei.android.launcher.permission.WRITE_SETTINGS"
+              },
+              {
+                "name": "android.permission.READ_APP_BADGE"
+              },
+              {
+                "name": "com.oppo.launcher.permission.READ_SETTINGS"
+              },
+              {
+                "name": "com.oppo.launcher.permission.WRITE_SETTINGS"
+              },
+              {
+                "name": "me.everything.badger.permission.BADGE_COUNT_READ"
+              },
+              {
+                "name": "me.everything.badger.permission.BADGE_COUNT_WRITE"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

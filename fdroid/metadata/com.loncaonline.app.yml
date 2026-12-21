@@ -1,0 +1,26 @@
+Categories:
+  - Games
+  - Time
+AuthorName: Lonca Online
+WebSite: https://ardacck100-rgb.github.io/Lonca-Online/
+SourceCode: https://github.com/ardacck100-rgb/Lonca-Online
+IssueTracker: https://github.com/ardacck100-rgb/Lonca-Online/issues
+Changelog: https://github.com/ardacck100-rgb/Lonca-Online/releases
+
+Name: Lonca Online
+Summary: MMORPG loncaları için üye listesi ve etkinlik takvimi
+Description: |-
+  Lonca Online, MMORPG loncaları ve arkadaş grupları için bir yönetim uygulamasıdır.
+  Knight Online, Rise Online ve Metin2 şablonlarıyla gelir; başka oyunlar için de kullanılabilir.
+
+  * Lonca kurma, bağlantı ya da kodla davet, lider / yardımcı / üye rolleri
+  * Üye listesi: oyun içi ad, sınıf, level ve alt karakterler
+  * Etkinlik takvimi: oyuna özel hazır etkinlikler, haftalık tekrar, kontenjan ve minimum level
+  * Katılıyorum / Belki / Yokum ve hangi karakterle geleceğin
+  * Etkinlikten önce hatırlatma ve yeni etkinlik bildirimi
+  * E-posta ya da Discord ile giriş
+
+  Hesabın ve lonca verilerin uygulamanın sunucusunda tutulur.
+
+AutoUpdateMode: None
+UpdateCheckMode: None

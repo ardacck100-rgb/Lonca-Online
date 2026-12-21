@@ -98,6 +98,9 @@ E-posta ve sohbet uygulamaları `lonca://` bağlantılarını tıklanabilir gös
   yönlendirir; sayfa kodu `lonca://sifre-yenile` ile uygulamaya taşır. PKCE akışı olduğundan kod
   yalnızca isteğin yapıldığı telefonda oturuma çevrilebilir.
 - **Ana sayfa:** son APK'nın indirme bağlantısı ve e-posta onayı dönüşleri (Supabase Site URL).
+- **F-Droid deposu (`/fdroid/repo`):** imzalı dizin depoda, APK'lar yayın anında Releases'tan
+  indirilir. Resmi F-Droid yerine kendi depomuz: `expo-notifications` Firebase Messaging getirir ve
+  resmi F-Droid kaynaktan derleyip kendi anahtarıyla imzalar; kendi depomuzda APK aynı kalır.
 
 ### Discord girişi
 
@@ -125,7 +128,8 @@ src/
 supabase/
   migrations/               şema → güvenlik → API
   templates.sql, kurulum.sql  üretilir (npm run db:templates)
-web/                        GitHub Pages: indirme, davet ve şifre sayfaları
+web/                        GitHub Pages: indirme, davet ve şifre sayfaları, F-Droid deposu
+fdroid/metadata/            F-Droid'de görünen uygulama bilgileri
 plugins/                    Expo config plugin: APK imzası
 tests/  unit/ db/ e2e/      saf fonksiyonlar · gerçek Supabase API'si · telefon boyutunda uçtan uca
 ```

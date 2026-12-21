@@ -1,0 +1,180 @@
+{
+  "repo": {
+    "timestamp": 1797872729000,
+    "version": 20002,
+    "name": "Lonca Online",
+    "icon": "icon.png",
+    "address": "https://ardacck100-rgb.github.io/Lonca-Online/fdroid/repo",
+    "description": "Lonca Online uygulamas\u0131n\u0131n resmi F-Droid deposu. MMORPG loncalar\u0131 i\u00e7in \u00fcye, karakter ve etkinlik takvimi."
+  },
+  "requests": {
+    "install": [],
+    "uninstall": []
+  },
+  "apps": [
+    {
+      "authorName": "Lonca Online",
+      "categories": [
+        "Games",
+        "Time"
+      ],
+      "changelog": "https://github.com/ardacck100-rgb/Lonca-Online/releases",
+      "suggestedVersionCode": "2",
+      "description": "Lonca Online, MMORPG loncalar\u0131 ve arkada\u015f gruplar\u0131 i\u00e7in bir y\u00f6netim uygulamas\u0131d\u0131r.\nKnight Online, Rise Online ve Metin2 \u015fablonlar\u0131yla gelir; ba\u015fka oyunlar i\u00e7in de kullan\u0131labilir.\n\n* Lonca kurma, ba\u011flant\u0131 ya da kodla davet, lider / yard\u0131mc\u0131 / \u00fcye rolleri\n* \u00dcye listesi: oyun i\u00e7i ad, s\u0131n\u0131f, level ve alt karakterler\n* Etkinlik takvimi: oyuna \u00f6zel haz\u0131r etkinlikler, haftal\u0131k tekrar, kontenjan ve minimum level\n* Kat\u0131l\u0131yorum / Belki / Yokum ve hangi karakterle gelece\u011fin\n* Etkinlikten \u00f6nce hat\u0131rlatma ve yeni etkinlik bildirimi\n* E-posta ya da Discord ile giri\u015f\n\nHesab\u0131n ve lonca verilerin uygulaman\u0131n sunucusunda tutulur.",
+      "issueTracker": "https://github.com/ardacck100-rgb/Lonca-Online/issues",
+      "license": "Unknown",
+      "name": "Lonca Online",
+      "sourceCode": "https://github.com/ardacck100-rgb/Lonca-Online",
+      "summary": "MMORPG loncalar\u0131 i\u00e7in \u00fcye listesi ve etkinlik takvimi",
+      "webSite": "https://ardacck100-rgb.github.io/Lonca-Online/",
+      "added": 1797872729000,
+      "packageName": "com.loncaonline.app",
+      "lastUpdated": 1797872729000,
+      "localized": {
+        "en-US": {
+          "icon": "icon_0IWj3fS8mvktDxXK4EbSRmf4sdX7wj0E482jcKtkycg=.png"
+        }
+      }
+    }
+  ],
+  "packages": {
+    "com.loncaonline.app": [
+      {
+        "added": 1797872729000,
+        "apkName": "lonca-online-0.2.0.apk",
+        "hash": "6fac2f57578a3c170369b278b75aa5bc5f8f6c70d92481881a38dfbd2e34feb8",
+        "hashType": "sha256",
+        "minSdkVersion": 24,
+        "nativecode": [
+          "arm64-v8a",
+          "armeabi-v7a"
+        ],
+        "packageName": "com.loncaonline.app",
+        "sig": "33b96af7ec3905344b1a296963243f76",
+        "signer": "a4be4abba4deac4f5fa439a07e6084a3aa699aea30704a7c5f6339ee3f6ead12",
+        "size": 54842410,
+        "targetSdkVersion": 36,
+        "uses-permission": [
+          [
+            "android.permission.INTERNET",
+            null
+          ],
+          [
+            "android.permission.READ_EXTERNAL_STORAGE",
+            32
+          ],
+          [
+            "android.permission.SYSTEM_ALERT_WINDOW",
+            null
+          ],
+          [
+            "android.permission.VIBRATE",
+            null
+          ],
+          [
+            "android.permission.WRITE_EXTERNAL_STORAGE",
+            32
+          ],
+          [
+            "android.permission.ACCESS_NETWORK_STATE",
+            null
+          ],
+          [
+            "android.permission.RECEIVE_BOOT_COMPLETED",
+            null
+          ],
+          [
+            "android.permission.POST_NOTIFICATIONS",
+            null
+          ],
+          [
+            "android.permission.WAKE_LOCK",
+            null
+          ],
+          [
+            "android.permission.FOREGROUND_SERVICE",
+            null
+          ],
+          [
+            "com.google.android.c2dm.permission.RECEIVE",
+            null
+          ],
+          [
+            "com.loncaonline.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+            null
+          ],
+          [
+            "com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE",
+            null
+          ],
+          [
+            "com.sec.android.provider.badge.permission.READ",
+            null
+          ],
+          [
+            "com.sec.android.provider.badge.permission.WRITE",
+            null
+          ],
+          [
+            "com.htc.launcher.permission.READ_SETTINGS",
+            null
+          ],
+          [
+            "com.htc.launcher.permission.UPDATE_SHORTCUT",
+            null
+          ],
+          [
+            "com.sonyericsson.home.permission.BROADCAST_BADGE",
+            null
+          ],
+          [
+            "com.sonymobile.home.permission.PROVIDER_INSERT_BADGE",
+            null
+          ],
+          [
+            "com.anddoes.launcher.permission.UPDATE_COUNT",
+            null
+          ],
+          [
+            "com.majeur.launcher.permission.UPDATE_BADGE",
+            null
+          ],
+          [
+            "com.huawei.android.launcher.permission.CHANGE_BADGE",
+            null
+          ],
+          [
+            "com.huawei.android.launcher.permission.READ_SETTINGS",
+            null
+          ],
+          [
+            "com.huawei.android.launcher.permission.WRITE_SETTINGS",
+            null
+          ],
+          [
+            "android.permission.READ_APP_BADGE",
+            null
+          ],
+          [
+            "com.oppo.launcher.permission.READ_SETTINGS",
+            null
+          ],
+          [
+            "com.oppo.launcher.permission.WRITE_SETTINGS",
+            null
+          ],
+          [
+            "me.everything.badger.permission.BADGE_COUNT_READ",
+            null
+          ],
+          [
+            "me.everything.badger.permission.BADGE_COUNT_WRITE",
+            null
+          ]
+        ],
+        "versionCode": 2,
+        "versionName": "0.2.0"
+      }
+    ]
+  }
+}

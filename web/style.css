@@ -18,3 +18,5 @@ p { margin:0; }
 ol { margin:0; padding-left:20px; display:flex; flex-direction:column; gap:6px; }
 
 .features { margin:0; padding-left:20px; display:flex; flex-direction:column; gap:8px; }
+code { font:13px/1.4 ui-monospace,Menlo,Consolas,monospace; word-break:break-all; }
+.card .btn + ol { margin-top:12px; }

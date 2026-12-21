@@ -53,6 +53,8 @@ sürümü oradan kontrol eder ve davet/şifre sayfaları ücretsiz GitHub Pages'
 | Secrets | `ANDROID_KEY_ALIAS` | Anahtar adı |
 | Secrets | `ANDROID_KEY_PASSWORD` | Anahtar şifresi |
 | Secrets *(isteğe bağlı)* | `SUPABASE_DB_URL` | Supabase → Connect → **Session pooler** adresi (şifresiyle) |
+| Secrets *(isteğe bağlı)* | `FDROID_KEYSTORE_BASE64` | F-Droid depo imza anahtarı (`base64 -w0 fdroid-repo.p12`) |
+| Secrets *(isteğe bağlı)* | `FDROID_KEYSTORE_PASSWORD` | F-Droid depo anahtarının şifresi |
 
 > İmza anahtarını kaybetme: aynı uygulamanın yeni sürümleri yalnızca aynı anahtarla imzalanırsa eski
 > kurulumun üstüne yüklenir. Yeni anahtar üretmek için:
@@ -67,6 +69,8 @@ sürümü oradan kontrol eder ve davet/şifre sayfaları ücretsiz GitHub Pages'
    **Android APK** iş akışı imzalı APK'yı derleyip o sürüme ekler (~15 dk).
 4. Uygulamayı açan herkes ana ekranda "Yeni sürüm" kartını görür; dokununca APK iner ve eskisinin
    üstüne kurulur.
+5. F-Droid deposu: `FDROID_KEYSTORE_*` secret'ları varsa **Web sayfası** iş akışı yeni APK'yı depoya
+   kendiliğinden ekler. Yoksa 5. bölümdeki komutla dizini elle yenile ve `main`'e gönder.
 
 Deneme derlemesi için: Actions → **Android APK** → **Run workflow** → çalıştırma sayfasındaki
 **Artifacts** (zip içinde APK).
@@ -76,6 +80,31 @@ Deneme derlemesi için: Actions → **Android APK** → **Run workflow** → ça
 Yeni bir migration veya şablon değişikliği `main`'e gelince **Veritabanını güncelle** iş akışı
 `SUPABASE_DB_URL` secret'ı varsa kendiliğinden uygular (elle de çalıştırılabilir). Secret yoksa
 `supabase/migrations/` altındaki yeni dosyaları SQL Editor'de sırayla çalıştır.
+
+## 5. F-Droid deposu
+
+Uygulama resmi F-Droid'de değil (Firebase içeren `expo-notifications` ve lisans eksikliği yüzünden);
+kendi F-Droid depomuz var: `https://ardacck100-rgb.github.io/Lonca-Online/fdroid/repo`.
+Kullanıcı bu adresi F-Droid'e ekler, uygulamayı ve güncellemeleri oradan alır. APK'lar Releases'takilerle
+aynıdır (aynı imza), bu yüzden APK ile kuranlar da F-Droid'den güncelleyebilir.
+
+- `fdroid/metadata/`: F-Droid'de görünen ad, açıklama, ikon.
+- `web/fdroid/repo/`: imzalı dizin (`entry.jar`, `index-v2.json`…). APK'lar depoya konmaz;
+  **Web sayfası** iş akışı yayın sırasında dizinde adı geçen APK'ları Releases'tan indirir ve
+  SHA-256'larını denetler.
+- Dizin, F-Droid depo anahtarıyla (`fdroid-repo.p12`, takma ad `lonca-fdroid`) imzalanır. Bu anahtar
+  APK imza anahtarından ayrıdır. Kaybolursa kullanıcılar depoyu silip yeni parmak iziyle yeniden eklemek
+  zorunda kalır.
+
+Dizini elle yenilemek (yeni sürüm ya da açıklama değişikliği):
+
+```bash
+pip install fdroidserver   # Java ve Android SDK build-tools da gerekir
+FDROID_KEYSTORE=fdroid-repo.p12 FDROID_KEYSTORE_PASSWORD=... \
+  scripts/fdroid-update.sh lonca-online-0.3.0.apk
+```
+
+Dizinde yalnızca verilen APK'lar yer alır; eski sürümleri tutmak istersen onları da ver.
 
 ## Discord ile giriş (isteğe bağlı)
 

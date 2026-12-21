@@ -27,6 +27,9 @@ Ayrıntılar: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 2. Dosyayı aç → "bilinmeyen kaynaklardan yüklemeye izin ver" → **Yükle**.
 3. Uygulamada **Kayıt ol** → **Lonca kur** ya da lider sana kod gönderdiyse **Davet koduyla katıl**.
 
+F-Droid kullanıyorsan [indirme sayfasındaki](https://ardacck100-rgb.github.io/Lonca-Online/#fdroid)
+**Depoyu F-Droid'e ekle** düğmesiyle depomuzu ekleyip uygulamayı ve güncellemeleri oradan alabilirsin.
+
 Başka bir şey kurman gerekmez; hesabın ve lonca verilerin uygulamanın sunucusunda tutulur.
 
 ---

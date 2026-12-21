@@ -1,12 +1,22 @@
 name: Web sayfası
 
-# web/ klasörünü GitHub Pages'e yayınlar: indirme sayfası, davet bağlantıları (/davet/?k=KOD)
-# ve şifre sıfırlama yönlendirmesi (/sifre/). Bir kez: Settings → Pages → Source: GitHub Actions.
+# web/ klasörünü GitHub Pages'e yayınlar: indirme sayfası, davet bağlantıları (/davet/?k=KOD),
+# şifre sıfırlama yönlendirmesi (/sifre/) ve F-Droid deposu (/fdroid/repo).
+# Bir kez: Settings → Pages → Source: GitHub Actions.
+#
+# F-Droid: imzalı dizin web/fdroid/repo'da durur; APK'lar yayın sırasında Releases'tan indirilir.
+# FDROID_KEYSTORE_BASE64 ve FDROID_KEYSTORE_PASSWORD secret'ları varsa dizin son sürümle yeniden
+# üretilir (yeni sürüm F-Droid'e kendiliğinden düşer); yoksa depodaki dizin olduğu gibi yayınlanır.
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["web/**", ".github/workflows/pages.yml"]
+    paths: ["web/**", "fdroid/**", "scripts/fdroid-*", ".github/workflows/pages.yml"]
+  release:
+    types: [published]
+  workflow_run:
+    workflows: ["Android APK"]
+    types: [completed]
 
 permissions:
   contents: read
@@ -15,16 +25,41 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   deploy:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+
+      - name: F-Droid dizinini son sürümle yenile
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FDROID_KEYSTORE_BASE64: ${{ secrets.FDROID_KEYSTORE_BASE64 }}
+          FDROID_KEYSTORE_PASSWORD: ${{ secrets.FDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$FDROID_KEYSTORE_BASE64" ]; then
+            echo "::notice::F-Droid anahtarı yok; depodaki dizin yayınlanıyor."
+            exit 0
+          fi
+          mkdir -p "$RUNNER_TEMP/apks"
+          if ! gh release download --repo "$GITHUB_REPOSITORY" -p 'lonca-online-*.apk' -D "$RUNNER_TEMP/apks"; then
+            echo "::notice::Son sürümde henüz APK yok; depodaki dizin yayınlanıyor."
+            exit 0
+          fi
+          pip install --quiet fdroidserver
+          echo "$FDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/fdroid-repo.p12"
+          FDROID_KEYSTORE="$RUNNER_TEMP/fdroid-repo.p12" scripts/fdroid-update.sh "$RUNNER_TEMP"/apks/*.apk
+          rm -f "$RUNNER_TEMP/fdroid-repo.p12"
+
+      - name: F-Droid APK'larını indir
+        run: python3 scripts/fdroid-fetch-apks.py
+
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
