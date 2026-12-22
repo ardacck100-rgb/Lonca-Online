@@ -90,30 +90,17 @@ Kontrol başarısız olursa sessizce atlanır; uygulamayı asla engellemez.
 
 ### Çökme raporu
 
-`plugins/with-crash-report.js` Android'e yakalanmamış hata yakalayıcısı ekler (JS'in ölümcül hataları da
-buradan geçer). Hata kaydı uygulamanın dosyalarına yazılır ve ayrı bir süreçte (`:crash`) çalışan, React'i
-yüklemeyen bir ekran açılır; uygulama her açılışta çökse bile kayıt görünür. Kullanıcı kaydı kopyalar ya da
-paylaşır, "Uygulamayı yeniden aç" kaydı siler. Uzak bir hata servisi yok; hiçbir şey kendiliğinden gönderilmez.
+`plugins/with-crash-report.js` Android'e çökme raporu ekler; uzak bir hata servisi yok, hiçbir şey
+kendiliğinden gönderilmez.
 
-### Web sayfası (GitHub Pages, `web/`)
-
-E-posta ve sohbet uygulamaları `lonca://` bağlantılarını tıklanabilir göstermez. Bu yüzden:
-
-- **Davet:** paylaşılan bağlantı `…/davet/?k=KOD`. Sayfa Android `intent://` ile uygulamayı açar;
-  uygulama yoksa indirme sayfasına düşer. Kod sayfada da yazılıdır.
-- **Şifre sıfırlama:** Supabase e-postadaki bağlantıyı doğruladıktan sonra `…/sifre/?code=…` adresine
-  yönlendirir; sayfa kodu `lonca://sifre-yenile` ile uygulamaya taşır. PKCE akışı olduğundan kod
-  yalnızca isteğin yapıldığı telefonda oturuma çevrilebilir.
-- **Ana sayfa:** son APK'nın indirme bağlantısı ve e-posta onayı dönüşleri (Supabase Site URL).
-- **F-Droid deposu (`/fdroid/repo`):** imzalı dizin depoda, APK'lar yayın anında Releases'tan
-  indirilir. Resmi F-Droid yerine kendi depomuz: `expo-notifications` Firebase Messaging getirir ve
-  resmi F-Droid kaynaktan derleyip kendi anahtarıyla imzalar; kendi depomuzda APK aynı kalır.
-
-### Discord girişi
-
-Düğme, Supabase'in herkese açık `auth/v1/settings` uç noktasında Discord açık görünürse çıkar;
-Discord'u açmak için yeni APK gerekmez. Dönüş `lonca://auth-callback`; Android dönüşü bazen
-derin bağlantı olarak verdiğinden aynı kod `src/app/auth-callback.tsx` ekranında da tamamlanır.
+- `CrashReportProvider` ana süreçte ilk başlayan bileşendir (en yüksek `initOrder`): yakalanmamış hata
+  yakalayıcısını Firebase/WorkManager başlatıcılarından ve `Application.onCreate`'ten önce kurar. Hata kaydı
+  uygulamanın dosyalarına yazılır (JS'in ölümcül hataları da buradan geçer).
+- Başlatıcı ekran `CrashActivity`'dir ve ayrı bir süreçte (`:crash`) çalışır; orada React, Firebase ve
+  WorkManager yüklenmez. Bekleyen kayıt yoksa hemen `MainActivity`'yi açar. Varsa kaydı gösterir: kopyala,
+  paylaş, yeniden aç. Uygulama her açılışta çökse bile kayıt görünür.
+- Java'nın yakalayamadığı çökmeler (yerel kütüphane, sistemin öldürmesi) için Android'in kendi kaydı
+  (`ApplicationExitInfo`, Android 11+) okunur; görülen kayıtlar bir daha gösterilmez.
 
 ## 3. Klasör yapısı
 
