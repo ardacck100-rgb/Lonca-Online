@@ -2,7 +2,7 @@
   "expo": {
     "name": "Lonca Online",
     "slug": "lonca-online",
-    "version": "0.2.2",
+    "version": "0.2.3",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "lonca",
@@ -42,7 +42,8 @@
       ],
       "expo-background-task",
       "./plugins/with-release-signing",
-      "./plugins/with-crash-report"
+      "./plugins/with-crash-report",
+      "./plugins/with-proguard-rules"
     ],
     "experiments": {
       "typedRoutes": true,
