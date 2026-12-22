@@ -88,6 +88,13 @@ APK'lar GitHub Releases'ta yayınlanır. Uygulama açılınca GitHub'ın herkese
 sürümü okur, kendi sürümüyle karşılaştırır ve yenisi varsa ana ekranda indirme kartı gösterir.
 Kontrol başarısız olursa sessizce atlanır; uygulamayı asla engellemez.
 
+### Çökme raporu
+
+`plugins/with-crash-report.js` Android'e yakalanmamış hata yakalayıcısı ekler (JS'in ölümcül hataları da
+buradan geçer). Hata kaydı uygulamanın dosyalarına yazılır ve ayrı bir süreçte (`:crash`) çalışan, React'i
+yüklemeyen bir ekran açılır; uygulama her açılışta çökse bile kayıt görünür. Kullanıcı kaydı kopyalar ya da
+paylaşır, "Uygulamayı yeniden aç" kaydı siler. Uzak bir hata servisi yok; hiçbir şey kendiliğinden gönderilmez.
+
 ### Web sayfası (GitHub Pages, `web/`)
 
 E-posta ve sohbet uygulamaları `lonca://` bağlantılarını tıklanabilir göstermez. Bu yüzden:
@@ -130,7 +137,7 @@ supabase/
   templates.sql, kurulum.sql  üretilir (npm run db:templates)
 web/                        GitHub Pages: indirme, davet ve şifre sayfaları, F-Droid deposu
 fdroid/metadata/            F-Droid'de görünen uygulama bilgileri
-plugins/                    Expo config plugin: APK imzası
+plugins/                    Expo config plugin: APK imzası, çökme raporu
 tests/  unit/ db/ e2e/      saf fonksiyonlar · gerçek Supabase API'si · telefon boyutunda uçtan uca
 ```
 
